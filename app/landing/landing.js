@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import FlowNav from "./flow-nav";
 import LandingContent from "./landing-content";
 
 const previews = {
-  upload: "upload-preview",
   compare: "compare-preview",
   supplement: "supplement-preview",
   report: "report-preview",
 };
 
 export default function Landing() {
+  const router = useRouter();
   const root = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -90,6 +92,8 @@ export default function Landing() {
     setMenuOpen(false);
     if (button.id === "navPricingBtn") {
       root.current.querySelector("#pricingSection").scrollIntoView({ behavior: "smooth" });
+    } else if (screen === "upload") {
+      router.push("/upload");
     } else if (screen === "landing") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else if (previews[screen]) {
@@ -101,6 +105,7 @@ export default function Landing() {
 
   return (
     <div className={menuOpen ? "resync-landing is-menu-open" : "resync-landing"} ref={root} onClick={handleClick}>
+      <FlowNav screen="home" menuOpen={menuOpen} />
       <LandingContent />
     </div>
   );
