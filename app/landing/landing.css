@@ -261,13 +261,6 @@
       font-weight: 700;
       letter-spacing: -0.055em;
       line-height: 1;
-      opacity: 0;
-      transform: translateX(-2.5rem);
-      transition: opacity 0.65s var(--ease-1), transform 0.75s var(--ease-1);
-    }
-    :where(.resync-landing) .g_nav_logo_link.is-ready {
-      opacity: 1;
-      transform: translateX(0);
     }
     :where(.resync-landing) .logo_sync_dot {
       width: 0.55rem;
@@ -316,16 +309,7 @@
       opacity: 0;
       pointer-events: none;
     }
-    :where(.resync-landing) .g_nav_bar_menu_item {
-      display: flex;
-      opacity: 0;
-      transform: translateX(-10vw);
-      transition: opacity 0.6s var(--ease-1), transform 0.7s var(--ease-bounce);
-    }
-    :where(.resync-landing) .g_nav_bar_menu_item.is-ready {
-      opacity: 1;
-      transform: translateX(0);
-    }
+    :where(.resync-landing) .g_nav_bar_menu_item { display: flex; }
     :where(.resync-landing) .g_nav_bar_menu_link {
       display: flex;
       align-items: center;
@@ -560,19 +544,8 @@
     /* ==========================================================================
        5. SCREEN ROUTER (ONE SCREEN AT A TIME)
        ========================================================================== */
-    :where(.resync-landing) .screen_view {
-      display: none;
-      opacity: 0;
-      transform: translateY(1rem);
-    }
-    :where(.resync-landing) .screen_view.is-active {
-      display: block;
-      animation: screenFadeIn 0.45s var(--ease-1) forwards;
-    }
-    @keyframes screenFadeIn {
-      from { opacity: 0; transform: translateY(1.25rem); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    :where(.resync-landing) .screen_view { display: none; }
+    :where(.resync-landing) .screen_view.is-active { display: block; }
 
     /* ==========================================================================
        6. SCREEN 0: LANDING PAGE (EXACT ELESPACIO RHYTHM)
@@ -639,86 +612,64 @@
       align-items: flex-start;
     }
     :where(.resync-landing) .cards-stack_left_title {
-      position: relative;
-      z-index: 2;
-      border: 1px solid rgba(244, 239, 232, 0.78);
-      border-radius: var(--radius-round);
-      padding: 1.85rem 3rem;
       max-width: 24rem;
       text-wrap: balance;
-      background-color: rgba(24, 23, 24, 0.55);
-      backdrop-filter: blur(6px);
     }
-
-    /* Kinetic Blueprint Sync Visual (replaces running horse in Elespacio slot) */
-    :where(.resync-landing) .sync_kinetic_stage {
-      width: 24rem;
-      height: 22rem;
-      margin-top: -2rem;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    :where(.resync-landing) .sync_delta_text {
+      margin-top: 1rem;
+      color: var(--pink);
+      font-size: var(--t2);
+      font-weight: 700;
     }
-    :where(.resync-landing) .sync_doc_card {
-      position: absolute;
-      width: 11.5rem;
-      padding: 1.15rem;
-      border-radius: 1rem;
+    :where(.resync-landing) .sync_estimates {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+      width: min(100%, 22rem);
+      margin-top: 1.75rem;
+    }
+    :where(.resync-landing) .sync_estimate {
+      padding: clamp(0.65rem, 2vw, 1.1rem);
+      background: var(--off-black-elevated);
       border: 1px solid rgba(244, 239, 232, 0.2);
-      background: #232122;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      border-radius: var(--radius-16);
     }
-    :where(.resync-landing) .sync_doc_card.cc-left {
-      left: 0.5rem;
-      top: 3.5rem;
-      transform: rotate(-7deg);
-      animation: floatLeft 5.5s ease-in-out infinite;
-    }
-    :where(.resync-landing) .sync_doc_card.cc-right {
-      right: 0.5rem;
-      top: 5.5rem;
-      transform: rotate(6deg);
+    :where(.resync-landing) .sync_estimate.cc-insurance {
       background: var(--off-white);
       color: var(--off-black);
-      animation: floatRight 5.5s ease-in-out infinite;
     }
-    :where(.resync-landing) .sync_doc_bar {
-      height: 0.45rem;
-      border-radius: 99px;
+    :where(.resync-landing) .sync_estimate dt {
+      font-size: var(--t4);
+      font-weight: 700;
+    }
+    :where(.resync-landing) .sync_estimate_lines {
+      display: grid;
+      gap: 0.4rem;
+      margin: 0.85rem 0;
+    }
+    :where(.resync-landing) .sync_estimate_lines span {
+      width: 86%;
+      height: 0.32rem;
+      border-radius: var(--radius-round);
       background: currentColor;
       opacity: 0.2;
-      margin-top: 0.55rem;
     }
-    :where(.resync-landing) .sync_doc_bar.is-hl-orange { background: var(--orange); opacity: 1; }
-    :where(.resync-landing) .sync_doc_bar.is-hl-blue { background: var(--blue); opacity: 1; }
-    :where(.resync-landing) .sync_doc_bar.is-hl-pink { background: var(--pink); opacity: 1; }
-    :where(.resync-landing) .sync_delta_pill {
-      position: absolute;
-      bottom: 2.2rem;
-      left: 50%;
-      transform: translateX(-50%) rotate(-3deg);
+    :where(.resync-landing) .sync_estimate_lines span:nth-child(2) {
+      width: 72%;
       background: var(--orange);
-      color: var(--off-white);
-      border-radius: 5rem;
-      padding: 0.7rem 1.35rem;
+      opacity: 1;
+    }
+    :where(.resync-landing) .sync_estimate_lines span:nth-child(3) {
+      width: 93%;
+      background: var(--blue);
+      opacity: 1;
+    }
+    :where(.resync-landing) .sync_estimate_lines span:nth-child(4) { width: 64%; }
+    :where(.resync-landing) .cc-insurance .sync_estimate_lines span:nth-child(2) { width: 30%; }
+    :where(.resync-landing) .cc-insurance .sync_estimate_lines span:nth-child(3) { width: 59%; }
+    :where(.resync-landing) .sync_estimate_total {
+      font-size: var(--t2);
       font-weight: 700;
-      font-size: 1.15rem;
-      box-shadow: 0 12px 30px rgba(252, 65, 9, 0.35);
-      animation: floatBadge 4s ease-in-out infinite;
-      white-space: nowrap;
-    }
-    @keyframes floatLeft {
-      0%, 100% { transform: rotate(-7deg) translateY(0); }
-      50% { transform: rotate(-5deg) translateY(-10px); }
-    }
-    @keyframes floatRight {
-      0%, 100% { transform: rotate(6deg) translateY(0); }
-      50% { transform: rotate(8deg) translateY(10px); }
-    }
-    @keyframes floatBadge {
-      0%, 100% { transform: translateX(-50%) rotate(-3deg) scale(1); }
-      50% { transform: translateX(-50%) rotate(-1deg) scale(1.05); }
     }
 
     :where(.resync-landing) .cards-stack {
@@ -951,66 +902,17 @@
       border-top: 1px solid rgba(244, 239, 232, 0.12);
     }
 
-    /* Pink Footer */
     :where(.resync-landing) .footer_wrap {
       background-color: var(--pink);
       color: var(--off-black);
-      padding: 4rem 0 2.5rem;
-      position: relative;
-      z-index: 5;
+      padding: clamp(1.5rem, 5vw, 5rem) 1rem;
+      text-align: center;
     }
-    :where(.resync-landing) .footer_layout {
-      display: flex;
-      flex-direction: column;
-      gap: 6.5rem;
-    }
-    :where(.resync-landing) .footer_top_wrap {
-      display: flex;
-      align-items: flex-start;
-      gap: 2.5rem;
-    }
-    :where(.resync-landing) .footer_top_left { flex: 1; max-width: 22rem; }
-    :where(.resync-landing) .footer_top_right { flex: 1; max-width: 50rem; display: flex; flex-direction: column; gap: 1.75rem; }
-    :where(.resync-landing) .footer_pills_list { display: flex; flex-wrap: wrap; gap: 0.4rem 0.35rem; }
-    :where(.resync-landing) .footer_pill_link {
-      border: 1px solid var(--off-black);
-      border-radius: 5rem;
-      padding: 0.72rem 1.25rem;
-      font-size: 0.98rem;
-      font-weight: 300;
-      transition: border-radius 0.4s var(--ease-radius), background-color 0.2s ease, color 0.2s ease;
-    }
-    :where(.resync-landing) .footer_pill_link.is-filled { background-color: var(--off-black); color: var(--off-white); }
-    :where(.resync-landing) .footer_pill_link:hover { border-radius: 0.5rem; background-color: var(--off-black); color: var(--off-white); }
-    :where(.resync-landing) .footer_pill_link.is-filled:hover { background-color: var(--off-white); color: var(--off-black); border-color: var(--off-white); }
-
-    :where(.resync-landing) .footer_bottom_grid {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 1fr;
-      gap: 2rem;
-    }
-    :where(.resync-landing) .footer_col { display: flex; flex-direction: column; gap: 1.25rem; }
-    :where(.resync-landing) .footer_col_header { display: flex; align-items: center; gap: 0.85rem; }
-    :where(.resync-landing) .footer_col_icon { width: 1.35rem; height: 1.35rem; flex-shrink: 0; }
-    :where(.resync-landing) .footer_outline_pill {
-      border: 1.5px solid var(--off-black);
-      border-radius: 5rem;
-      min-height: 4.5rem;
-      padding: 1.15rem 2rem;
-      display: inline-flex;
-      align-items: center;
-      transition: border-radius 0.4s var(--ease-radius), background-color 0.25s ease;
-    }
-    :where(.resync-landing) .footer_outline_pill:hover { border-radius: 1rem; background-color: rgba(24, 23, 24, 0.06); }
-    :where(.resync-landing) .footer_meta_row {
-      display: flex;
-      flex-wrap: wrap-reverse;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1.25rem;
-      margin-top: 3rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid rgba(24, 23, 24, 0.18);
+    :where(.resync-landing) .footer_wordmark {
+      font-size: min(25vw, 28rem);
+      font-weight: 700;
+      letter-spacing: -0.085em;
+      line-height: 0.95;
     }
 
     @media (max-width: 1180px) {
@@ -1021,40 +923,14 @@
       :where(.resync-landing) .g_section-header_wrap { padding-top: 4.5rem; }
       :where(.resync-landing) .g_section-header_icon_wrap { display: none; }
       :where(.resync-landing) .pricing_grid { grid-template-columns: 1fr; }
-      :where(.resync-landing) .footer_top_wrap { flex-direction: column; }
-      :where(.resync-landing) .footer_bottom_grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 820px) {
       :where(.resync-landing) .cards-stack_layout { flex-direction: column; align-items: center; }
       :where(.resync-landing) .cards-stack_left_wrap { position: relative; height: auto; padding-top: 1.5rem; align-items: center; flex: none; width: 100%; }
-      :where(.resync-landing) .cards-stack_left_title { text-align: center; padding: 1.35rem 2rem; }
+      :where(.resync-landing) .cards-stack_left_title { text-align: center; }
       :where(.resync-landing) .cards-stack { padding-top: 1rem; width: 100%; }
       :where(.resync-landing) .cards-stack__item { max-width: 100%; }
       :where(.resync-landing) .cards-stack-card { aspect-ratio: auto; min-height: 22rem; padding: 2rem 1.75rem; }
-    }
-
-    /* Toast */
-    :where(.resync-landing) .toast_box {
-      position: fixed;
-      bottom: 1.75rem;
-      right: 1.75rem;
-      z-index: 300;
-      background-color: var(--off-white);
-      color: var(--off-black);
-      border: 1.5px solid var(--off-black);
-      border-radius: 5rem;
-      padding: 0.85rem 1.5rem;
-      font-size: 0.95rem;
-      font-weight: 700;
-      transform: translateY(140%);
-      opacity: 0;
-      transition: transform 0.4s var(--ease-bounce), opacity 0.3s ease;
-      pointer-events: none;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
-    }
-    :where(.resync-landing) .toast_box.is-visible {
-      transform: translateY(0);
-      opacity: 1;
     }
 
     /* Reveal utility */

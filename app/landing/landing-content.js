@@ -151,27 +151,23 @@ export default function LandingContent() {
                   {/* Sticky Left Column */}
                   <div className="cards-stack_left_wrap">
                     <div className="cards-stack_left_title c-title-3">How Resync closes the gap</div>
-                    <div className="sync_kinetic_stage" aria-hidden="true">
-                      <div className="sync_doc_card cc-left">
-                        <div className="c-text-4" style={{ fontWeight: 700, opacity: 0.7 }}>YOUR PDF</div>
-                        <div className="sync_doc_bar" style={{ width: "85%" }}></div>
-                        <div className="sync_doc_bar is-hl-orange" style={{ width: "72%" }}></div>
-                        <div className="sync_doc_bar is-hl-blue" style={{ width: "90%" }}></div>
-                        <div className="sync_doc_bar" style={{ width: "60%" }}></div>
-                        <div className="sync_doc_bar is-hl-pink" style={{ width: "78%" }}></div>
-                        <div className="c-text-3 cc-bold" style={{ marginTop: "0.9rem" }}>$21,530</div>
+                    <p className="sync_delta_text">+$3,070 uncovered</p>
+                    <dl className="sync_estimates">
+                      <div className="sync_estimate">
+                        <dt>Contractor estimate</dt>
+                        <dd className="sync_estimate_lines" aria-hidden="true">
+                          <span /><span /><span /><span />
+                        </dd>
+                        <dd className="sync_estimate_total">$21,530</dd>
                       </div>
-                      <div className="sync_doc_card cc-right">
-                        <div className="c-text-4" style={{ fontWeight: 700, opacity: 0.55 }}>CARRIER PDF</div>
-                        <div className="sync_doc_bar" style={{ width: "85%" }}></div>
-                        <div className="sync_doc_bar" style={{ width: "24%", opacity: 0.08 }}></div>
-                        <div className="sync_doc_bar is-hl-blue" style={{ width: "58%" }}></div>
-                        <div className="sync_doc_bar" style={{ width: "60%" }}></div>
-                        <div className="sync_doc_bar is-hl-pink" style={{ width: "52%" }}></div>
-                        <div className="c-text-3 cc-bold" style={{ marginTop: "0.9rem" }}>$18,460</div>
+                      <div className="sync_estimate cc-insurance">
+                        <dt>Insurance estimate</dt>
+                        <dd className="sync_estimate_lines" aria-hidden="true">
+                          <span /><span /><span /><span />
+                        </dd>
+                        <dd className="sync_estimate_total">$18,460</dd>
                       </div>
-                      <div className="sync_delta_pill">+$3,070 uncovered</div>
-                    </div>
+                    </dl>
                   </div>
 
                   {/* Right Stacking Cards (4 Steps of MVP) */}
@@ -398,66 +394,8 @@ export default function LandingContent() {
           </section>
         </main>
 
-        {/* Pink Footer */}
         <footer className="footer_wrap" id="landingFooter">
-          <div className="container">
-            <div className="footer_layout">
-              <div className="footer_top_wrap">
-                <div className="footer_top_left">
-                  <div style={{ fontSize: "2.35rem", fontWeight: 700, letterSpacing: "-0.055em" }}>resync.</div>
-                </div>
-                <div className="footer_top_right">
-                  <p className="c-title-1 cc-light">The space for<br />faster supplements.</p>
-                  <div className="footer_pills_list">
-                    <button type="button" className="footer_pill_link is-filled" data-go-screen="upload">Start free claim</button>
-                    <button type="button" className="footer_pill_link" data-go-screen="compare">Line-item comparison</button>
-                    <button type="button" className="footer_pill_link" data-go-screen="supplement">Supplement builder</button>
-                    <button type="button" className="footer_pill_link" data-go-screen="report">PDF report export</button>
-                  </div>
-                </div>
-              </div>
-
-              <div className="footer_bottom_grid">
-                <div className="footer_col">
-                  <div className="footer_col_header">
-                    <span className="footer_col_icon"><svg viewBox="0 0 32 32" fill="none" className="g_svg"><path d="M19.606 25.596C19.8207 24.676 20.1427 23.6793 20.572 22.606C21.0013 21.502 21.584 20.4747 22.32 19.524C23.056 18.5427 23.93 17.776 24.942 17.224V17.04L3 17.362V14.188L24.942 14.556V14.372C23.8687 13.6667 22.964 12.854 22.228 11.934C21.5227 10.9833 20.9553 9.98667 20.526 8.944C20.0967 7.90133 19.7747 6.92 19.56 6H23.056C23.24 7.13467 23.5467 8.23867 23.976 9.312C24.4053 10.3547 24.9573 11.336 25.632 12.256C26.3373 13.176 27.1807 14.004 28.162 14.74V16.856C26.7513 17.96 25.6167 19.2173 24.758 20.628C23.8993 22.008 23.332 23.664 23.056 25.596H19.606Z" fill="currentColor"/></svg></span>
-                    <span className="c-title-5">MVP Roadmap</span>
-                  </div>
-                  <p className="c-text-2" style={{ maxWidth: "24rem" }}>Currently supporting text-based restoration PDFs. Machine learning scope scoring and automatic carrier code lookups coming in v2.</p>
-                </div>
-
-                <div className="footer_col">
-                  <div className="footer_col_header">
-                    <span className="footer_col_icon"><svg viewBox="0 0 32 32" fill="none" className="g_svg"><path d="M19.606 25.596C19.8207 24.676 20.1427 23.6793 20.572 22.606C21.0013 21.502 21.584 20.4747 22.32 19.524C23.056 18.5427 23.93 17.776 24.942 17.224V17.04L3 17.362V14.188L24.942 14.556V14.372C23.8687 13.6667 22.964 12.854 22.228 11.934C21.5227 10.9833 20.9553 9.98667 20.526 8.944C20.0967 7.90133 19.7747 6.92 19.56 6H23.056C23.24 7.13467 23.5467 8.23867 23.976 9.312C24.4053 10.3547 24.9573 11.336 25.632 12.256C26.3373 13.176 27.1807 14.004 28.162 14.74V16.856C26.7513 17.96 25.6167 19.2173 24.758 20.628C23.8993 22.008 23.332 23.664 23.056 25.596H19.606Z" fill="currentColor"/></svg></span>
-                    <span className="c-title-5">Talk to us</span>
-                  </div>
-                  <div>
-                    <button type="button" className="g_btn_wrap cc-orange" id="copySupportEmail">
-                      <span className="g_btn_bg"></span>
-                      <span className="g_btn_layout" style={{ padding: "1rem 1.5rem" }}>
-                        <span className="c-text-2">hello@resync.app</span>
-                      </span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="footer_col">
-                  <div className="footer_col_header">
-                    <span className="footer_col_icon"><svg viewBox="0 0 32 32" fill="none" className="g_svg"><path d="M19.606 25.596C19.8207 24.676 20.1427 23.6793 20.572 22.606C21.0013 21.502 21.584 20.4747 22.32 19.524C23.056 18.5427 23.93 17.776 24.942 17.224V17.04L3 17.362V14.188L24.942 14.556V14.372C23.8687 13.6667 22.964 12.854 22.228 11.934C21.5227 10.9833 20.9553 9.98667 20.526 8.944C20.0967 7.90133 19.7747 6.92 19.56 6H23.056C23.24 7.13467 23.5467 8.23867 23.976 9.312C24.4053 10.3547 24.9573 11.336 25.632 12.256C26.3373 13.176 27.1807 14.004 28.162 14.74V16.856C26.7513 17.96 25.6167 19.2173 24.758 20.628C23.8993 22.008 23.332 23.664 23.056 25.596H19.606Z" fill="currentColor"/></svg></span>
-                    <span className="c-title-5">Ready to test?</span>
-                  </div>
-                  <button type="button" className="footer_outline_pill" data-go-screen="upload">
-                    <span className="c-text-2">Launch Resync MVP →</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div className="footer_meta_row">
-              <span className="c-text-4">Copyright © 2026 Resync Software. Built for restoration contractors.</span>
-              <span className="c-text-4">Upload PDFs → Compare Estimates → Review Differences → Download Report</span>
-            </div>
-          </div>
+          <p className="footer_wordmark">resync.</p>
         </footer>
       </div>
     </>

@@ -12,21 +12,10 @@ const previews = {
 
 export default function Landing() {
   const root = useRef(null);
-  const toastTimer = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [toast, setToast] = useState("");
 
   useEffect(() => {
     const landing = root.current;
-    const logo = landing.querySelector("#fixedLogoLink");
-    const navItems = [...landing.querySelectorAll(".g_nav_bar_menu_item")];
-    const entranceTimers = [
-      setTimeout(() => logo.classList.add("is-ready"), 100),
-      ...navItems.map((item, index) =>
-        setTimeout(() => item.classList.add("is-ready"), 180 + index * 60)
-      ),
-    ];
-
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
@@ -80,8 +69,6 @@ export default function Landing() {
     window.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
     window.addEventListener("resize", scheduleScrollUpdate);
     return () => {
-      entranceTimers.forEach(clearTimeout);
-      clearTimeout(toastTimer.current);
       observer.disconnect();
       window.removeEventListener("scroll", scheduleScrollUpdate);
       window.removeEventListener("resize", scheduleScrollUpdate);
@@ -89,22 +76,11 @@ export default function Landing() {
     };
   }, []);
 
-  async function handleClick(event) {
+  function handleClick(event) {
     const button = event.target.closest("button");
     if (!button) return;
     if (button.id === "mobMenuBtn") {
       setMenuOpen((open) => !open);
-      return;
-    }
-    if (button.id === "copySupportEmail") {
-      try {
-        await navigator.clipboard.writeText("hello@resync.app");
-        setToast("Copied hello@resync.app to clipboard");
-      } catch {
-        setToast("Support email: hello@resync.app");
-      }
-      clearTimeout(toastTimer.current);
-      toastTimer.current = setTimeout(() => setToast(""), 2800);
       return;
     }
 
@@ -126,7 +102,6 @@ export default function Landing() {
   return (
     <div className={menuOpen ? "resync-landing is-menu-open" : "resync-landing"} ref={root} onClick={handleClick}>
       <LandingContent />
-      <div className={toast ? "toast_box is-visible" : "toast_box"} role="status" aria-live="polite">{toast}</div>
     </div>
   );
 }
