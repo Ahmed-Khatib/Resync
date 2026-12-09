@@ -42,7 +42,7 @@ export default function LiveReport({ comparisonId }) {
             <div className="report_wordmark">resync.</div>
             <h2 className="c-title-3" id="report-title">Estimate comparison draft</h2>
           </div>
-          <span className="g_text_pill cc-purple">For review</span>
+          <span className="g_text_pill cc-purple">{comparison.is_sample ? "Sample draft" : "For review"}</span>
         </header>
         <dl className="report_totals">
           <div><dt>Contractor estimate</dt><dd>{money(summary.contractor_total)}</dd></div>

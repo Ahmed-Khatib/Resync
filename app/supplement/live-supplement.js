@@ -122,7 +122,7 @@ function DraftForm({ comparison }) {
   return (
     <div className="supplement_grid">
       <article className="supplement_main_card">
-        <span className="g_text_pill cc-purple">Contractor review</span>
+        <span className="g_text_pill cc-purple">{comparison.is_sample ? "Sample draft" : "Contractor review"}</span>
         <h1 className="c-title-2">Supplement request draft</h1>
         <p className="c-text-3 supplement_intro">Choose the items you want the insurer to review. Add an amount and supporting notes before generating the draft.</p>
         <form onSubmit={generate}>

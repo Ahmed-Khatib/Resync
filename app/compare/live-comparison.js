@@ -174,7 +174,7 @@ export default function LiveComparison({ comparison }) {
         </section>
       </div>
       <ReadingChecks documents={comparison.documents} />
-      <AIConsiderations comparison={comparison} />
+      {!comparison.is_sample && <AIConsiderations comparison={comparison} />}
       {selected && (
         <EntryDialog title={rowTitle(selected)} tag={categories[selected.category][0]} color={categories[selected.category][1]} onClose={() => setSelected(null)}>
           <div className="inspector_grid">

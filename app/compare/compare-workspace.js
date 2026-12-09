@@ -159,7 +159,7 @@ export default function CompareWorkspace({ isSample, comparisonId }) {
         </div>
         <header className="compare_header">
           <h1 className="c-title-2">Compare estimates</h1>
-          {isSample && <span className="g_text_pill cc-pink">Sample water loss claim · Rev 1</span>}
+          {(isSample || comparison?.is_sample) && <span className="g_text_pill cc-pink">Sample water loss claim · Rev 1</span>}
         </header>
         {comparison ? <LiveComparison key={comparisonId} comparison={comparison} /> : isSample ? <SampleComparison /> : (
           <section className="inspector_panel">

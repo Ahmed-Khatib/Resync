@@ -1,7 +1,8 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { toCents } from "../../comparison-values";
 import { maxUploadBytes } from "../../upload-limit";
 import { askGemini, failure, invalidOutput, RequestError } from "../gemini";
+import sampleComparison from "./sample-comparison.json";
 
 export const maxDuration = 120;
 
@@ -92,13 +93,20 @@ export async function POST(request) {
     const files = [form?.get("contractor_pdf"), form?.get("adjuster_pdf")];
     if (files.some((file) => !(file instanceof File) || !file.size)) throw new RequestError(422, "missing_file", "Choose both estimate PDFs.");
     if (files[0].size + files[1].size > maxUploadBytes) throw new RequestError(413, "file_size", "The two PDFs must total 4 MB or less.");
-    const documents = await Promise.all(files.map(async (file) => {
+    const pdfs = await Promise.all(files.map(async (file) => {
       const bytes = Buffer.from(await file.arrayBuffer());
       if (bytes.subarray(0, 5).toString("ascii") !== "%PDF-") throw new RequestError(422, "invalid_file", "Both estimates must be valid PDFs.");
-      return { type: "document", mime_type: "application/pdf", data: bytes.toString("base64") };
+      return bytes;
     }));
+    const headers = { "Cache-Control": "no-store" };
+    const { sha256, ...sample } = sampleComparison;
+    if (pdfs.every((pdf, index) => createHash("sha256").update(pdf).digest("hex") === sha256[index])) {
+      console.info("Sample comparison served", { rows: sample.rows.length });
+      return Response.json({ ...sample, comparison_id: randomUUID(), is_sample: true, ai_review: null }, { headers });
+    }
+    const documents = pdfs.map((pdf) => ({ type: "document", mime_type: "application/pdf", data: pdf.toString("base64") }));
     const result = await askGemini([{ type: "text", text: prompt }, ...documents], schema, "compare", request.signal, buildComparison);
-    return Response.json(result, { headers: { "Cache-Control": "no-store" } });
+    return Response.json(result, { headers });
   } catch (error) {
     return failure(error);
   }

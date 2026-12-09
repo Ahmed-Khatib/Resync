@@ -110,7 +110,9 @@ export async function generateSupplement(id, payload) {
     .map(([field, value]) => `${field.replaceAll("_", " ").replace(/^./, (initial) => initial.toUpperCase())}: ${value.trim()}`);
   const totalLine = `Total requested: ${money(totalValue)}`;
   const draft = [...claim, "", "Please review the following supplemental repair items:", "", entries.join("\n\n"), "", totalLine].join("\n").trim();
-  const text = payload.text ?? draft;
+  const prefix = "Sample draft — fictional claim details.\n\n";
+  const edited = payload.text ?? draft;
+  const text = comparison.is_sample && !edited.startsWith(prefix) ? prefix + edited : edited;
   const warnings = text.split(/\r?\n/).includes(totalLine) ? [] : [`Check that the edited draft reflects the itemized total of ${money(totalValue)}.`];
   return { text, total: totalValue, warnings };
 }
@@ -127,8 +129,9 @@ function saveDownload(blob, filename) {
 }
 
 export async function downloadComparison(id) {
-  const { summary, documents, rows, ai_review: review } = await getComparison(id);
+  const { summary, documents, rows, is_sample: isSample, ai_review: review } = await getComparison(id);
   const totals = [
+    ...(isSample ? ["Sample draft - fictional claim details.", ""] : []),
     `Contractor estimate: ${money(summary.contractor_total)}`, `Insurance estimate: ${money(summary.adjuster_total)}`,
     `Difference between read totals: ${money(summary.net_difference, true)}`, `Confirmed net gap: ${money(summary.confirmed_net_gap, true)}`,
     "", "Check the original estimates before relying on this comparison.", "", "PDF reading checks",
