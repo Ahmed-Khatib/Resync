@@ -37,13 +37,13 @@ export default function FlowNav({ screen, menuOpen }) {
               </button>
             </li>
             <li className="g_nav_bar_menu_item">
-              <button type="button" className="g_nav_bar_menu_link cc-green" data-nav-screen="supplement">
+              <button type="button" className={screen === "supplement" ? "g_nav_bar_menu_link cc-green is-active" : "g_nav_bar_menu_link cc-green"} aria-current={screen === "supplement" ? "page" : undefined} data-nav-screen="supplement">
                 <span>3 Supplement</span>
                 <svg viewBox="0 0 24 24" fill="none" className="nav_step_check"><path d="M20 7L10 17L5 12" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg>
               </button>
             </li>
             <li className="g_nav_bar_menu_item">
-              <button type="button" className="g_nav_bar_menu_link cc-purple" data-nav-screen="report">
+              <button type="button" className={screen === "report" ? "g_nav_bar_menu_link cc-purple is-active" : "g_nav_bar_menu_link cc-purple"} aria-current={screen === "report" ? "page" : undefined} data-nav-screen="report">
                 <span>4 Report</span>
                 <svg viewBox="0 0 24 24" fill="none" className="nav_step_check"><path d="M20 7L10 17L5 12" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg>
               </button>
@@ -58,7 +58,7 @@ export default function FlowNav({ screen, menuOpen }) {
       </nav>
 
       <button type="button" className="g_nav_mob_btn" id="mobMenuBtn" aria-label="Toggle Menu" aria-expanded={menuOpen} aria-controls="navMenuList">
-        <span id="mobCurrentLabel">{screen === "compare" ? "Compare" : screen === "upload" ? "Upload" : "Home"}</span>
+        <span id="mobCurrentLabel">{({ upload: "Upload", compare: "Compare", supplement: "Supplement", report: "Report" })[screen] ?? "Home"}</span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 8H20M4 16H20" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/></svg>
       </button>
     </>

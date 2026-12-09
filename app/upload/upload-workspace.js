@@ -1,28 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import FlowNav from "../landing/flow-nav";
+import { getHealth, getSampleEstimate, runComparison, workflowPath } from "../resync-api";
 
-const samples = {
-  contractor: { name: "contractor-estimate.pdf", summary: "42 line items · Text-based PDF · Total $21,530" },
-  carrier: { name: "carrier-estimate-rev1.pdf", summary: "36 line items · Text-based PDF · Total $18,460" },
-};
-const previews = { supplement: "supplement-preview", report: "report-preview" };
+const maxFileBytes = 15 * 1024 * 1024;
 
-function EstimateDropzone({ label, color, estimate, onChange }) {
+function selectedFile(file) {
+  return { name: file.name, file, summary: `PDF selected · ${Math.max(1, Math.round(file.size / 1024))} KB` };
+}
+
+function EstimateDropzone({ label, color, estimate, onChange, busy }) {
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
 
   function selectFile(files) {
-    if (!files.length) return;
+    if (busy || !files.length) return;
     const [file] = files;
     if (files.length !== 1 || !/\.pdf$/i.test(file.name) || file.size === 0) {
       setError("Choose one non-empty PDF.");
       return;
     }
+    if (file.size > maxFileBytes) {
+      setError("Choose a PDF under 15 MB.");
+      return;
+    }
     setError("");
-    onChange({ name: file.name, file, summary: `PDF selected · ${Math.max(1, Math.round(file.size / 1024))} KB` });
+    onChange(selectedFile(file));
   }
 
   return (
@@ -31,7 +36,7 @@ function EstimateDropzone({ label, color, estimate, onChange }) {
       className={`dropzone${dragging ? " is-dragover" : ""}`}
       onDragOver={(event) => {
         event.preventDefault();
-        setDragging(true);
+        if (!busy) setDragging(true);
       }}
       onDragLeave={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setDragging(false);
@@ -54,6 +59,7 @@ function EstimateDropzone({ label, color, estimate, onChange }) {
           <input
             className="sr-only"
             type="file"
+            disabled={busy}
             accept=".pdf,application/pdf"
             aria-label={`${estimate ? "Replace" : "Choose"} PDF for ${label.toLowerCase()}`}
             onChange={(event) => {
@@ -63,7 +69,7 @@ function EstimateDropzone({ label, color, estimate, onChange }) {
           />
         </label>
         {estimate && (
-          <button type="button" className="c-text-4 upload_text_button" aria-label={`Clear ${label.toLowerCase()}`} onClick={() => {
+          <button type="button" disabled={busy} className="c-text-4 upload_text_button" aria-label={`Clear ${label.toLowerCase()}`} onClick={() => {
             setError("");
             onChange(null);
           }}>
@@ -75,7 +81,7 @@ function EstimateDropzone({ label, color, estimate, onChange }) {
         {estimate ? (
           <>
             <span className="dropzone_filename" title={estimate.name}>{estimate.name}</span>
-            <span>{estimate.file ? estimate.summary : "Sample"}{!estimate.file && <span className="dropzone_sample_details"> · {estimate.summary}</span>}</span>
+            <span>{estimate.isSample ? "Sample PDF" : estimate.summary}</span>
           </>
         ) : "or drop a PDF here"}
       </div>
@@ -90,11 +96,60 @@ export default function UploadWorkspace() {
   const [estimates, setEstimates] = useState({});
   const [dropzoneVersion, setDropzoneVersion] = useState(0);
   const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState("");
+  const [aiAvailable, setAIAvailable] = useState(false);
+  const [mode, setMode] = useState("standard");
+  const active = useRef(null);
 
-  function reset(nextEstimates) {
-    setEstimates(nextEstimates);
+  useEffect(() => {
+    const controller = new AbortController();
+    getHealth(controller.signal).then((health) => setAIAvailable(health.ai_available)).catch(() => {});
+    return () => {
+      controller.abort();
+      active.current?.abort();
+    };
+  }, []);
+
+  function reset() {
+    active.current?.abort();
+    active.current = null;
+    setBusy("");
+    setMode("standard");
+    setEstimates({});
     setDropzoneVersion((version) => version + 1);
     setNotice("");
+  }
+
+  async function runTask(label, task) {
+    if (active.current) return;
+    const controller = new AbortController();
+    active.current = controller;
+    setBusy(label);
+    setNotice("");
+    try {
+      const result = await task(controller.signal);
+      return controller.signal.aborted ? undefined : result;
+    } catch (error) {
+      if (!controller.signal.aborted) setNotice(error.message);
+    } finally {
+      if (active.current === controller) {
+        active.current = null;
+        setBusy("");
+      }
+    }
+  }
+
+  async function loadSamples() {
+    const files = await runTask("Loading sample PDFs…", (signal) => Promise.all([
+      getSampleEstimate("contractor", signal), getSampleEstimate("adjuster", signal),
+    ]));
+    if (!files) return;
+    setMode("standard");
+    setEstimates({
+      contractor: { ...selectedFile(files[0]), isSample: true },
+      carrier: { ...selectedFile(files[1]), isSample: true },
+    });
+    setDropzoneVersion((version) => version + 1);
   }
 
   function updateEstimate(key, estimate) {
@@ -102,17 +157,18 @@ export default function UploadWorkspace() {
     setNotice("");
   }
 
-  function compareEstimates() {
+  async function compareEstimates() {
     const { contractor, carrier } = estimates;
     if (!contractor || !carrier) {
       setNotice("Select both estimate PDFs or load the sample estimates.");
       return;
     }
-    if (Boolean(contractor.file) !== Boolean(carrier.file)) {
+    if (Boolean(contractor.isSample) !== Boolean(carrier.isSample)) {
       setNotice("Choose two of your own PDFs or load both sample estimates.");
       return;
     }
-    router.push(contractor.file ? "/compare?source=upload" : "/compare");
+    const result = await runTask("Comparing estimates…", (signal) => runComparison(contractor.file, carrier.file, mode, signal));
+    if (result) router.push(workflowPath("compare", result.comparison_id));
   }
 
   function handleNavigation(event) {
@@ -124,11 +180,12 @@ export default function UploadWorkspace() {
       return;
     }
     setMenuOpen(false);
-    if (button.id === "topRightCta") reset({});
+    if (button.id === "topRightCta") reset();
     else if (button.id === "navPricingBtn") router.push("/home#pricingSection");
     else if (screen === "landing") router.push("/home");
     else if (screen === "compare") compareEstimates();
-    else if (previews[screen]) router.push(`/home#${previews[screen]}`);
+    else if (screen === "report") router.push("/report");
+    else if (screen === "supplement") router.push("/supplement");
   }
 
   return (
@@ -141,7 +198,7 @@ export default function UploadWorkspace() {
           <ol className="step_pills_strip" aria-label="Claim progress">
             <li className="step_chip is-current" aria-current="step">1. Upload PDFs</li>
             <li className="step_chip">2. Compare Estimates</li>
-            <li className="step_chip">3. Review &amp; Supplement</li>
+            <li className="step_chip">3. Supplement Draft</li>
             <li className="step_chip">4. Download Report</li>
           </ol>
         </div>
@@ -152,13 +209,24 @@ export default function UploadWorkspace() {
         </p>
 
         <div className="upload_grid" key={dropzoneVersion}>
-          <EstimateDropzone label="Contractor" color="cc-blue" estimate={estimates.contractor} onChange={(estimate) => updateEstimate("contractor", estimate)} />
-          <EstimateDropzone label="Insurance" color="cc-purple" estimate={estimates.carrier} onChange={(estimate) => updateEstimate("carrier", estimate)} />
+          <EstimateDropzone label="Contractor" color="cc-blue" busy={Boolean(busy)} estimate={estimates.contractor} onChange={(estimate) => updateEstimate("contractor", estimate)} />
+          <EstimateDropzone label="Insurance" color="cc-purple" busy={Boolean(busy)} estimate={estimates.carrier} onChange={(estimate) => updateEstimate("carrier", estimate)} />
         </div>
+        {aiAvailable && (
+          <div className="upload_reading">
+            <label htmlFor="reading-mode">PDF reading</label>
+            <select id="reading-mode" value={mode} disabled={Boolean(busy)} onChange={(event) => setMode(event.target.value)}>
+              <option value="standard">Standard text PDFs</option>
+              <option value="auto">Standard with AI fallback</option>
+              <option value="ai">AI reading</option>
+            </select>
+            {mode !== "standard" && <p className="c-text-4">Files read with AI are sent to Google Gemini for extraction.</p>}
+          </div>
+        )}
 
         <div className="upload_footer_bar">
           <div className="upload_primary_actions">
-            <button type="button" className="g_btn_wrap cc-orange" onClick={compareEstimates}>
+            <button type="button" disabled={Boolean(busy)} className="g_btn_wrap cc-orange" onClick={compareEstimates}>
               <span className="g_btn_bg" />
               <span className="g_btn_layout">
                 <span className="c-title-5">Compare estimates</span>
@@ -169,11 +237,11 @@ export default function UploadWorkspace() {
             </button>
             <span className="c-text-4 upload_meta">First claim free · Revisions included</span>
           </div>
-          <button type="button" className="c-text-3 upload_text_button" onClick={() => reset(samples)}>
+          <button type="button" disabled={Boolean(busy)} className="c-text-3 upload_text_button" onClick={loadSamples}>
             Load sample water-loss PDFs
           </button>
         </div>
-        <div className="c-text-4 upload_notice" role="status">{notice}</div>
+        <div className="c-text-4 upload_notice" role="status">{busy || notice}</div>
       </main>
     </div>
   );

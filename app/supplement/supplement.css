@@ -1,0 +1,119 @@
+:where(.resync-supplement) .supplement_grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+:where(.resync-supplement) .supplement_main_card,
+:where(.resync-supplement) .supplement_progress {
+  border-radius: var(--radius-48);
+  padding: clamp(1.2rem, 3vw, 2.75rem);
+  color: var(--off-black);
+}
+:where(.resync-supplement) .supplement_main_card { background: var(--off-white); }
+:where(.resync-supplement) .supplement_main_card h1 { margin-block: 0.9rem 0.6rem; }
+:where(.resync-supplement) .supplement_intro { color: #584f4a; }
+:where(.resync-supplement) .supplement_items { margin-block: 1.4rem; list-style: none; }
+:where(.resync-supplement) .supplement_item {
+  display: grid;
+  gap: 0.45rem;
+  padding-block: 0.9rem;
+  border-top: 1px solid #d3c8bd;
+}
+:where(.resync-supplement) .supplement_item_heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+:where(.resync-supplement) .supplement_item_heading strong { color: #a13213; white-space: nowrap; }
+:where(.resync-supplement) .supplement_note summary {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.35rem 0.7rem;
+  border: 1px dashed #796d65;
+  border-radius: var(--radius-round);
+  color: #584f4a;
+  font-size: var(--t4);
+  cursor: pointer;
+}
+:where(.resync-supplement) .supplement_note summary:hover,
+:where(.resync-supplement) .supplement_note[open] summary { border-style: solid; color: var(--off-black); }
+:where(.resync-supplement) .supplement_note textarea,
+:where(.resync-supplement) .supplement_copy_fallback {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.65rem;
+  border: 1px solid #796d65;
+  border-radius: var(--radius-8);
+  background: #fff;
+  color: var(--off-black);
+  font: inherit;
+  resize: vertical;
+}
+:where(.resync-supplement) .supplement_actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+:where(.resync-supplement) .supplement_actions .g_btn_wrap.cc-orange .g_btn_layout { padding: 0.75rem 1.3rem; }
+:where(.resync-supplement) .supplement_link { text-decoration: underline; text-underline-offset: 0.2em; }
+:where(.resync-supplement) .supplement_status:not(:empty) { margin-top: 0.75rem; }
+:where(.resync-supplement) .supplement_progress {
+  display: grid;
+  gap: 0.7rem;
+  background: #add1e4;
+}
+:where(.resync-supplement) .supplement_progress progress {
+  width: 100%;
+  height: 0.45rem;
+  accent-color: var(--off-black);
+}
+:where(.resync-supplement) .supplement_revision {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+:where(.resync-supplement) .supplement_revision_button {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-round);
+  font-weight: 600;
+}
+:where(.resync-supplement) .supplement_revision_button:hover {
+  color: var(--off-white);
+  background: var(--off-black);
+}
+
+@media (max-width: 850px) {
+  :where(.resync-supplement) .supplement_grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+:where(.resync-supplement) .supplement_fields { border: 0; min-width: 0; margin-block: 1rem; }
+:where(.resync-supplement) .supplement_check { display: flex; gap: 0.55rem; align-items: baseline; }
+:where(.resync-supplement) .supplement_check input { flex: 0 0 auto; accent-color: var(--green); }
+:where(.resync-supplement) .supplement_input {
+  display: block;
+  width: 100%;
+  margin-block: 0.3rem;
+  padding: 0.6rem;
+  border: 1px solid #796d65;
+  border-radius: var(--radius-8);
+  background: #fff;
+  color: var(--off-black);
+  font: inherit;
+}
+:where(.resync-supplement) .supplement_row_fields { display: grid; gap: 0.45rem; }
+:where(.resync-supplement) .supplement_original { padding: 0.6rem; border: 1px solid #cec3b9; border-radius: var(--radius-8); overflow-wrap: anywhere; }
+:where(.resync-supplement) .supplement_original summary { cursor: pointer; font-weight: 600; }
+:where(.resync-supplement) .supplement_original p { margin-top: 0.4rem; }
+:where(.resync-supplement) .supplement_claim_fields { margin-block: 0.75rem 1rem; }
+:where(.resync-supplement) .supplement_claim_fields summary { cursor: pointer; }
+:where(.resync-supplement) .supplement_claim_grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.5rem; margin-top: 0.5rem; }
+:where(.resync-supplement) .supplement_generated { display: grid; gap: 0.65rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #d3c8bd; }
+:where(.resync-supplement) .supplement_error { color: #a13213; margin-top: 0.6rem; }
+:where(.resync-supplement) button:disabled { opacity: 0.6; cursor: wait; }

@@ -1,0 +1,66 @@
+:where(.resync-report) .report_header,
+:where(.resync-report) .report_sheet_heading,
+:where(.resync-report) .report_item_header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem 1rem;
+}
+
+:where(.resync-report) .report_header,
+:where(.resync-report) .report_sheet,
+:where(.resync-report) .report_back {
+  max-width: 60rem;
+  margin-inline: auto;
+}
+:where(.resync-report) .report_header { margin-bottom: 1.25rem; }
+:where(.resync-report) .report_download.cc-orange .g_btn_layout { padding: 0.75rem 1.25rem; }
+:where(.resync-report) .report_sheet {
+  padding: clamp(1.15rem, 4vw, 3rem);
+  background: var(--off-white);
+  color: var(--off-black);
+  border-radius: var(--radius-48);
+}
+:where(.resync-report) .report_wordmark {
+  margin-bottom: 0.55rem;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+:where(.resync-report) .report_claim { margin-top: 0.4rem; color: #655b56; }
+:where(.resync-report) .report_totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-block: 1.6rem;
+}
+:where(.resync-report) .report_totals div {
+  padding: clamp(0.5rem, 2vw, 1.1rem);
+  border-radius: var(--radius-16);
+  background: #e9e1d8;
+}
+:where(.resync-report) .report_totals dt { font-size: var(--t4); line-height: 1.2; }
+:where(.resync-report) .report_totals dd {
+  margin-top: 0.35rem;
+  font-size: clamp(1.1rem, 2.6vw, 1.8rem);
+  font-weight: 700;
+}
+:where(.resync-report) .report_totals .report_total_gap { background: var(--pink); }
+:where(.resync-report) .report_intro { margin-block: 0.45rem 0.8rem; }
+:where(.resync-report) .report_items { list-style: none; }
+:where(.resync-report) .report_items li { padding-block: 0.8rem; border-top: 1px solid #cec3b9; }
+:where(.resync-report) .report_item_header { margin-bottom: 0.3rem; }
+:where(.resync-report) .report_amount { color: #a13213; white-space: nowrap; }
+:where(.resync-report) .report_sources {
+  padding-top: 1rem;
+  border-top: 1px solid #cec3b9;
+  color: #655b56;
+  overflow-wrap: anywhere;
+}
+:where(.resync-report) .report_back {
+  display: block;
+  margin-top: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

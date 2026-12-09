@@ -1,0 +1,8 @@
+**
+!backend/
+!backend/requirements.txt
+!backend/resync/
+!backend/resync/**
+!samples/
+!samples/*.pdf
+**/__pycache__/

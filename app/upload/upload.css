@@ -2,17 +2,17 @@
       padding-top: clamp(4.65rem, 10dvh, 6.5rem);
       padding-bottom: 1.25rem;
     }
-    :where(.resync-upload, .resync-compare) .step_topbar {
+    :where(.resync-upload, .resync-compare, .resync-report, .resync-supplement) .step_topbar {
       margin-bottom: clamp(0.75rem, 2dvh, 1.75rem);
     }
-    :where(.resync-upload, .resync-compare) .step_pills_strip {
+    :where(.resync-upload, .resync-compare, .resync-report, .resync-supplement) .step_pills_strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 0.5rem;
       max-width: 48rem;
       list-style: none;
     }
-    :where(.resync-upload, .resync-compare) .step_chip {
+    :where(.resync-upload, .resync-compare, .resync-report, .resync-supplement) .step_chip {
       display: grid;
       place-items: center;
       border: 1px solid rgba(244, 239, 232, 0.25);
@@ -23,26 +23,26 @@
       text-align: center;
       color: rgba(244, 239, 232, 0.65);
     }
-    :where(.resync-upload, .resync-compare) .step_chip.is-current {
+    :where(.resync-upload, .resync-compare, .resync-report, .resync-supplement) .step_chip.is-current {
       background-color: var(--off-white);
       color: var(--off-black);
       border-color: var(--off-white);
       font-weight: 700;
     }
-    :where(.resync-upload, .resync-compare) .g_nav_bar_menu_list {
+    :where(.resync-upload, .resync-compare, .resync-report, .resync-supplement) .g_nav_bar_menu_list {
       gap: 0.35rem;
     }
-    :where(.resync-upload, .resync-compare) .g_nav_bar_menu_item {
+    :where(.resync-upload, .resync-compare, .resync-report, .resync-supplement) .g_nav_bar_menu_item {
       width: 8.1rem;
     }
-    :where(.resync-upload, .resync-compare) .g_nav_bar_menu_item .g_nav_bar_menu_link {
+    :where(.resync-upload, .resync-compare, .resync-report, .resync-supplement) .g_nav_bar_menu_item .g_nav_bar_menu_link {
       width: 100%;
       padding: 0.62rem 0.65rem;
       border-radius: var(--radius-round);
       transform: none;
       font-size: 0.88rem;
     }
-    :where(.resync-upload, .resync-compare) .g_nav_bar_menu_item .g_nav_bar_menu_link.is-active {
+    :where(.resync-upload, .resync-compare, .resync-report, .resync-supplement) .g_nav_bar_menu_item .g_nav_bar_menu_link.is-active {
       box-shadow: inset 0 0 0 1px var(--off-white);
     }
 
@@ -124,20 +124,24 @@
     :where(.resync-upload) .upload_text_button { text-decoration: underline; opacity: 0.72; }
     :where(.resync-upload) .upload_error { color: var(--pink); }
     :where(.resync-upload) .upload_notice:not(:empty) { margin-top: 1rem; text-align: center; }
+    :where(.resync-upload) .upload_reading { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 0.65rem; }
+    :where(.resync-upload) .upload_reading select { padding: 0.35rem; border-radius: var(--radius-8); font: inherit; }
+    :where(.resync-upload) .upload_reading p { flex-basis: 100%; text-align: center; }
+    :where(.resync-upload) button:disabled { opacity: 0.6; cursor: wait; }
 
     @media (max-width: 991px) {
       :where(.resync-upload) .app_shell { padding-bottom: 5rem; }
     }
     @media (max-width: 600px) {
-      :where(.resync-upload, .resync-compare) .step_pills_strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      :where(.resync-upload, .resync-compare) .step_chip { padding: 0.35rem 0.55rem; font-size: 0.75rem; }
+      :where(.resync-upload, .resync-compare, .resync-report, .resync-supplement) .step_pills_strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      :where(.resync-upload, .resync-compare, .resync-report, .resync-supplement) .step_chip { padding: 0.35rem 0.55rem; font-size: 0.75rem; }
       :where(.resync-upload) .app_shell h1 { font-size: clamp(1.65rem, 6.5vw, 2.2rem); }
       :where(.resync-upload) .upload_intro { margin-top: 0.5rem; font-size: 0.95rem; }
       :where(.resync-upload) .dropzone_icon { width: clamp(2.5rem, 7.5dvh, 3.75rem); }
       :where(.resync-upload) .upload_notice:not(:empty) { margin-top: 0.5rem; }
     }
     @media (max-width: 600px) and (max-height: 720px) {
-      :where(.resync-upload, .resync-compare) .step_topbar { display: none; }
+      :where(.resync-upload, .resync-compare, .resync-report, .resync-supplement) .step_topbar { display: none; }
       :where(.resync-upload) .upload_grid { margin-top: 0.65rem; }
       :where(.resync-upload) .upload_footer_bar { margin-top: 0.55rem; padding-top: 0.7rem; }
       :where(.resync-upload) .dropzone_sample_details { display: none; }

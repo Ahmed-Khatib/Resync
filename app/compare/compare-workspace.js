@@ -2,9 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import FlowNav from "../landing/flow-nav";
 import { sampleItems } from "./sample-estimates";
+import { carrierTotal, contractorTotal, estimateGap, formatMoney, reportItems } from "../report/report-data";
+import EntryDialog from "./entry-dialog";
+import LiveComparison from "./live-comparison";
+import { workflowPath } from "../resync-api";
+import { useComparison } from "../use-comparison";
 
 const filters = [
   ["diff", "Differences only"],
@@ -13,16 +18,7 @@ const filters = [
   ["qty", "Qty differs"],
   ["price", "Unit price"],
 ];
-const formatMoney = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-}).format;
-
-const contractorTotal = sampleItems.reduce((total, item) => total + item.contractor.total, 0);
-const carrierTotal = sampleItems.reduce((total, item) => total + item.carrier.total, 0);
-const estimateGap = contractorTotal - carrierTotal;
-const differenceCount = sampleItems.filter((item) => item.category !== "matched").length;
+const differenceCount = reportItems.length;
 
 function EstimateSummary() {
   return (
@@ -52,45 +48,6 @@ function Entry({ label, estimate, isCarrier = false }) {
         {estimate.quantity} · Labor {formatMoney(estimate.labor)} · Materials {formatMoney(estimate.materials)}
       </p>
     </section>
-  );
-}
-
-function EntryDialog({ item, onClose }) {
-  const dialogRef = useRef(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog.open) dialog.showModal();
-  }, []);
-
-  return (
-    <dialog
-      className="inspector_panel inspector_dialog"
-      ref={dialogRef}
-      id="original-entries"
-      aria-labelledby="inspector-title"
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) event.currentTarget.close();
-      }}
-    >
-      <div className="inspector_dialog_content">
-        <div className="inspector_header">
-          <div>
-            <p className="c-text-4 compare_muted">Original estimate entries</p>
-            <h2 className="c-title-4" id="inspector-title">{item.name}</h2>
-          </div>
-          <form method="dialog">
-            <button type="submit" className="inspector_close" aria-label="Close line item details">×</button>
-          </form>
-        </div>
-        <span className={`g_text_pill inspector_tag ${item.tagClass}`}>{item.tag}</span>
-        <div className="inspector_grid">
-          <Entry label="Contractor estimate" estimate={item.contractor} />
-          <Entry label="Insurance estimate" estimate={item.carrier} isCarrier />
-        </div>
-      </div>
-    </dialog>
   );
 }
 
@@ -152,14 +109,25 @@ function SampleComparison() {
           </div>
         </section>
       </div>
-      {selected && <EntryDialog item={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <EntryDialog title={selected.name} tag={selected.tag} color={selected.tagClass} onClose={() => setSelected(null)}>
+          <div className="inspector_grid">
+            <Entry label="Contractor estimate" estimate={selected.contractor} />
+            <Entry label="Insurance estimate" estimate={selected.carrier} isCarrier />
+          </div>
+        </EntryDialog>
+      )}
     </>
   );
 }
 
-export default function CompareWorkspace({ isSample }) {
+export default function CompareWorkspace({ isSample, comparisonId }) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const { comparison, error } = useComparison(comparisonId);
+  const canContinue = isSample || Boolean(comparison);
+  const supplementPath = workflowPath("supplement", comparisonId);
+  const reportPath = workflowPath("report", comparisonId);
 
   function handleNavigation(event) {
     const button = event.target.closest("button");
@@ -173,7 +141,8 @@ export default function CompareWorkspace({ isSample }) {
     if (button.id === "topRightCta" || screen === "upload") router.push("/upload");
     else if (button.id === "navPricingBtn") router.push("/home#pricingSection");
     else if (screen === "landing") router.push("/home");
-    else if (screen === "supplement" || screen === "report") router.push(`/home#${screen}-preview`);
+    else if (screen === "report" && canContinue) router.push(reportPath);
+    else if (screen === "supplement" && canContinue) router.push(supplementPath);
   }
 
   return (
@@ -184,19 +153,17 @@ export default function CompareWorkspace({ isSample }) {
           <ol className="step_pills_strip" aria-label="Claim progress">
             <li className="step_chip"><Link href="/upload">1. Upload PDFs</Link></li>
             <li className="step_chip is-current" aria-current="step">2. Compare Estimates</li>
-            <li className="step_chip">3. Review &amp; Supplement</li>
-            <li className="step_chip">4. Download Report</li>
+            <li className="step_chip">{canContinue ? <Link href={supplementPath}>3. Supplement Draft</Link> : "3. Supplement Draft"}</li>
+            <li className="step_chip">{canContinue ? <Link href={reportPath}>4. Download Report</Link> : "4. Download Report"}</li>
           </ol>
         </div>
         <header className="compare_header">
           <h1 className="c-title-2">Compare estimates</h1>
           {isSample && <span className="g_text_pill cc-pink">Sample water loss claim · Rev 1</span>}
         </header>
-        {isSample ? <SampleComparison /> : (
+        {comparison ? <LiveComparison key={comparisonId} comparison={comparison} /> : isSample ? <SampleComparison /> : (
           <section className="inspector_panel">
-            <h2 className="c-title-4">PDF comparison isn’t available yet</h2>
-            <p className="c-text-2 compare_pending_copy">Your files haven’t been analyzed. View the sample to see how differences and original entries will appear.</p>
-            <Link className="compare_text_link" href="/compare">View sample comparison</Link>
+            <p className="c-text-2" role={error ? "alert" : "status"}>{error || (comparisonId ? "Loading comparison…" : "Upload two estimates to begin a comparison.")}</p>
           </section>
         )}
         <div className="compare_footer">
@@ -204,6 +171,15 @@ export default function CompareWorkspace({ isSample }) {
             <span className="g_btn_bg" />
             <span className="g_btn_layout"><span className="c-title-5">← Back to upload</span></span>
           </Link>
+          {canContinue && (
+            <div className="compare_next_actions">
+              <Link className="compare_text_link" href={reportPath}>Review report draft</Link>
+              <Link className="g_btn_wrap cc-orange" href={supplementPath}>
+                <span className="g_btn_bg" />
+                <span className="g_btn_layout"><span className="c-title-5">Draft supplement request →</span></span>
+              </Link>
+            </div>
+          )}
         </div>
       </main>
     </div>
