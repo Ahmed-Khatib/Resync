@@ -92,7 +92,7 @@ function AIConsiderations({ comparison }) {
   return (
     <section className="inspector_panel">
       <h2 className="c-title-4">AI considerations to verify</h2>
-      <p className="c-text-4 compare_pending_copy">Running this review sends line items and the location you enter to Google Gemini.</p>
+      <p className="c-text-4 compare_pending_copy">An external AI service uses the line items and the location you enter for this review.</p>
       {enabled && (
         <form className="compare_live_controls" onSubmit={reviewItems}>
           <label>Property location <input className="compare_field" value={location} maxLength={200} onChange={(event) => setLocation(event.target.value)} placeholder="City, county, or state" /></label>

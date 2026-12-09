@@ -10,6 +10,10 @@ async function request(path, options) {
   }
   if (response.ok) return response;
   const body = await response.json().catch(() => null);
+  const code = body?.detail?.code;
+  if (code === "ai_rate_limited") throw new Error("AI processing has reached its usage limit. Please try again later.");
+  if (code === "ai_too_long") throw new Error("AI could not finish this request. Try a shorter estimate.");
+  if (typeof code === "string" && code.startsWith("ai_")) throw new Error("AI processing is temporarily unavailable. Please try again.");
   if (typeof body?.detail?.message === "string") throw new Error(body.detail.message);
   if (response.status >= 500) throw new Error("The Resync backend is unavailable. Please try again.");
   if (response.status === 413) throw new Error("The selected files are too large for this server.");
@@ -33,11 +37,11 @@ export async function getSampleEstimate(source, signal) {
   return new File([await response.blob()], `sample_${source}_estimate.pdf`, { type: "application/pdf" });
 }
 
-export async function runComparison(contractor, adjuster, mode, signal) {
+export async function runComparison(contractor, adjuster, signal) {
   const form = new FormData();
   form.set("contractor_pdf", contractor);
   form.set("adjuster_pdf", adjuster);
-  form.set("mode", mode);
+  form.set("mode", "ai");
   return (await request("/compare", { method: "POST", body: form, signal })).json();
 }
 

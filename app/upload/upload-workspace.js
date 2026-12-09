@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import FlowNav from "../landing/flow-nav";
-import { getHealth, getSampleEstimate, runComparison, workflowPath } from "../resync-api";
+import { getSampleEstimate, runComparison, workflowPath } from "../resync-api";
 
 const maxFileBytes = 15 * 1024 * 1024;
 
@@ -97,24 +97,14 @@ export default function UploadWorkspace() {
   const [dropzoneVersion, setDropzoneVersion] = useState(0);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState("");
-  const [aiAvailable, setAIAvailable] = useState(false);
-  const [mode, setMode] = useState("standard");
   const active = useRef(null);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    getHealth(controller.signal).then((health) => setAIAvailable(health.ai_available)).catch(() => {});
-    return () => {
-      controller.abort();
-      active.current?.abort();
-    };
-  }, []);
+  useEffect(() => () => active.current?.abort(), []);
 
   function reset() {
     active.current?.abort();
     active.current = null;
     setBusy("");
-    setMode("standard");
     setEstimates({});
     setDropzoneVersion((version) => version + 1);
     setNotice("");
@@ -144,7 +134,6 @@ export default function UploadWorkspace() {
       getSampleEstimate("contractor", signal), getSampleEstimate("adjuster", signal),
     ]));
     if (!files) return;
-    setMode("standard");
     setEstimates({
       contractor: { ...selectedFile(files[0]), isSample: true },
       carrier: { ...selectedFile(files[1]), isSample: true },
@@ -167,7 +156,7 @@ export default function UploadWorkspace() {
       setNotice("Choose two of your own PDFs or load both sample estimates.");
       return;
     }
-    const result = await runTask("Comparing estimates…", (signal) => runComparison(contractor.file, carrier.file, mode, signal));
+    const result = await runTask("Comparing estimates…", (signal) => runComparison(contractor.file, carrier.file, signal));
     if (result) router.push(workflowPath("compare", result.comparison_id));
   }
 
@@ -205,25 +194,13 @@ export default function UploadWorkspace() {
 
         <h1 className="c-title-2">Every line item. Every dollar.</h1>
         <p className="c-text-2 upload_intro">
-          Choose your estimate and the insurer’s estimate as text-based PDFs.
+          Choose both estimate PDFs. An external AI service reads them when you compare.
         </p>
 
         <div className="upload_grid" key={dropzoneVersion}>
           <EstimateDropzone label="Contractor" color="cc-blue" busy={Boolean(busy)} estimate={estimates.contractor} onChange={(estimate) => updateEstimate("contractor", estimate)} />
           <EstimateDropzone label="Insurance" color="cc-purple" busy={Boolean(busy)} estimate={estimates.carrier} onChange={(estimate) => updateEstimate("carrier", estimate)} />
         </div>
-        {aiAvailable && (
-          <div className="upload_reading">
-            <label htmlFor="reading-mode">PDF reading</label>
-            <select id="reading-mode" value={mode} disabled={Boolean(busy)} onChange={(event) => setMode(event.target.value)}>
-              <option value="standard">Standard text PDFs</option>
-              <option value="auto">Standard with AI fallback</option>
-              <option value="ai">AI reading</option>
-            </select>
-            {mode !== "standard" && <p className="c-text-4">Files read with AI are sent to Google Gemini for extraction.</p>}
-          </div>
-        )}
-
         <div className="upload_footer_bar">
           <div className="upload_primary_actions">
             <button type="button" disabled={Boolean(busy)} className="g_btn_wrap cc-orange" onClick={compareEstimates}>

@@ -124,9 +124,6 @@
     :where(.resync-upload) .upload_text_button { text-decoration: underline; opacity: 0.72; }
     :where(.resync-upload) .upload_error { color: var(--pink); }
     :where(.resync-upload) .upload_notice:not(:empty) { margin-top: 1rem; text-align: center; }
-    :where(.resync-upload) .upload_reading { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; margin-top: 0.65rem; }
-    :where(.resync-upload) .upload_reading select { padding: 0.35rem; border-radius: var(--radius-8); font: inherit; }
-    :where(.resync-upload) .upload_reading p { flex-basis: 100%; text-align: center; }
     :where(.resync-upload) button:disabled { opacity: 0.6; cursor: wait; }
 
     @media (max-width: 991px) {
