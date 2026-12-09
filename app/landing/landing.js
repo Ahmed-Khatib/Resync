@@ -1,20 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import FlowNav from "./flow-nav";
+import { useEffect, useRef } from "react";
 import LandingContent from "./landing-content";
 
-const previews = {
-  compare: "compare-preview",
-  supplement: "supplement-preview",
-  report: "report-preview",
-};
-
 export default function Landing() {
-  const router = useRouter();
   const root = useRef(null);
-  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const landing = root.current;
@@ -30,7 +20,6 @@ export default function Landing() {
 
     const cards = [...landing.querySelectorAll("[data-stack-card]")];
     const footer = landing.querySelector("#landingFooter");
-    const nav = landing.querySelector("#navMenuList");
     const logoWrap = landing.querySelector("#fixedLogoWrap");
     let frame = null;
 
@@ -59,7 +48,6 @@ export default function Landing() {
       }
 
       const footerTop = footer.getBoundingClientRect().top;
-      nav.classList.toggle("is-footer-hidden", footerTop < window.innerHeight * 0.72);
       logoWrap.classList.toggle("is-hidden", footerTop < 90);
     }
 
@@ -78,34 +66,11 @@ export default function Landing() {
     };
   }, []);
 
-  function handleClick(event) {
-    const button = event.target.closest("button");
-    if (!button) return;
-    if (button.id === "mobMenuBtn") {
-      setMenuOpen((open) => !open);
-      return;
-    }
-
-    const screen = button.id === "topRightCta"
-      ? "upload"
-      : button.dataset.goScreen || button.dataset.navScreen;
-    setMenuOpen(false);
-    if (button.id === "navPricingBtn") {
-      root.current.querySelector("#pricingSection").scrollIntoView({ behavior: "smooth" });
-    } else if (screen === "upload") {
-      router.push("/upload");
-    } else if (screen === "landing") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } else if (previews[screen]) {
-      const target = root.current.querySelector(`#${previews[screen]}`);
-      const top = target.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: top - (parseFloat(target.style.top) || 0), behavior: "smooth" });
-    }
-  }
-
   return (
-    <div className={menuOpen ? "resync-landing is-menu-open" : "resync-landing"} ref={root} onClick={handleClick}>
-      <FlowNav screen="home" menuOpen={menuOpen} />
+    <div className="resync-landing resync-marketing" ref={root}>
+      <header className="g_nav_logo_wrap" id="fixedLogoWrap">
+        <span className="g_nav_logo_link">resync<span className="logo_sync_dot" aria-hidden="true" /></span>
+      </header>
       <LandingContent />
     </div>
   );

@@ -74,8 +74,8 @@ function EstimateDropzone({ label, color, estimate, onChange }) {
       <div className="c-text-4 dropzone_meta" aria-live="polite">
         {estimate ? (
           <>
-            <span className="dropzone_filename">{estimate.name}</span>
-            <span>{estimate.file ? estimate.summary : `Sample · ${estimate.summary}`}</span>
+            <span className="dropzone_filename" title={estimate.name}>{estimate.name}</span>
+            <span>{estimate.file ? estimate.summary : "Sample"}{!estimate.file && <span className="dropzone_sample_details"> · {estimate.summary}</span>}</span>
           </>
         ) : "or drop a PDF here"}
       </div>
@@ -91,10 +91,10 @@ export default function UploadWorkspace() {
   const [dropzoneVersion, setDropzoneVersion] = useState(0);
   const [notice, setNotice] = useState("");
 
-  function reset(nextEstimates, message = "") {
+  function reset(nextEstimates) {
     setEstimates(nextEstimates);
     setDropzoneVersion((version) => version + 1);
-    setNotice(message);
+    setNotice("");
   }
 
   function updateEstimate(key, estimate) {
@@ -130,12 +130,11 @@ export default function UploadWorkspace() {
             <li className="step_chip">3. Review &amp; Supplement</li>
             <li className="step_chip">4. Download Report</li>
           </ol>
-          <span className="g_text_pill cc-pink">First claim free</span>
         </div>
 
         <h1 className="c-title-2">Every line item. Every dollar.</h1>
         <p className="c-text-2 upload_intro">
-          Upload both text-based PDF estimates below. Resync lines up repair items, quantities, labor, and materials — and marks exactly what is missing.
+          Choose your estimate and the insurer’s estimate as text-based PDFs.
         </p>
 
         <div className="upload_grid" key={dropzoneVersion}>
@@ -160,7 +159,7 @@ export default function UploadWorkspace() {
             </button>
             <span className="c-text-4 upload_meta">First claim free · Revisions included</span>
           </div>
-          <button type="button" className="c-text-3 upload_text_button" onClick={() => reset(samples, "Sample water-loss estimates loaded.")}>
+          <button type="button" className="c-text-3 upload_text_button" onClick={() => reset(samples)}>
             Load sample water-loss PDFs
           </button>
         </div>

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const scopes = [
   { name: "Water Mitigation", stat: "Avg. $3,070 gap", desc: "Catches missing baseboards, flood-cut drywall & drying days." },
   { name: "Xactimate PDFs", stat: "Text PDF ready", desc: "Auto-parses room subtotals, unit rates & O&P lines." },
@@ -48,22 +50,15 @@ export default function LandingContent() {
                   </p>
 
                   <div className="hero_cta_row">
-                    <button type="button" className="g_btn_wrap cc-orange" data-go-screen="upload">
+                    <Link href="/upload" className="g_btn_wrap cc-orange">
                       <span className="g_btn_bg"></span>
                       <span className="g_btn_layout">
-                        <span className="c-title-5">Start free claim</span>
+                        <span className="c-title-5">Upload estimates</span>
                         <span className="g_btn_icon_wrap">
                           <svg viewBox="0 0 22 17" fill="none" className="g_btn_icon_svg g_svg"><path d="M12.276 16.92C12.468 16.104 12.72 15.276 13.032 14.436C13.344 13.596 13.74 12.828 14.22 12.132C14.724 11.412 15.312 10.848 15.984 10.44V10.296L0 10.764V6.12L15.984 6.588V6.444C15.288 5.916 14.676 5.316 14.148 4.644C13.62 3.948 13.188 3.204 12.852 2.412C12.54 1.596 12.276 0.792001 12.06 0H17.316C17.484 1.032 17.736 2.016 18.072 2.952C18.432 3.888 18.888 4.716 19.44 5.436C19.992 6.156 20.64 6.708 21.384 7.092V9.792C20.28 10.368 19.392 11.292 18.72 12.564C18.048 13.836 17.58 15.288 17.316 16.92H12.276Z" fill="currentColor"/></svg>
                         </span>
                       </span>
-                    </button>
-
-                    <button type="button" className="g_btn_wrap cc-outline" data-go-screen="compare">
-                      <span className="g_btn_bg"></span>
-                      <span className="g_btn_layout">
-                        <span className="c-title-5">View live sample ($3,070 gap)</span>
-                      </span>
-                    </button>
+                    </Link>
 
                     <div className="hero_nudge">
                       <span className="hero_nudge_dot"></span>
@@ -112,15 +107,6 @@ export default function LandingContent() {
                           <h3 className="c-title-3">Drop both PDFs</h3>
                           <p>Upload your contractor repair estimate alongside the insurance carrier’s PDF. No re-typing line items, no messy spreadsheets, and no formatting headaches.</p>
                           <div className="cards-stack_btn_wrap">
-                            <button type="button" className="g_btn_wrap cc-white" data-go-screen="upload">
-                              <span className="g_btn_bg"></span>
-                              <span className="g_btn_layout">
-                                <span className="c-title-5">Upload estimates</span>
-                                <span className="g_btn_icon_wrap">
-                                  <svg viewBox="0 0 22 17" fill="none" className="g_btn_icon_svg g_svg"><path d="M12.276 16.92C12.468 16.104 12.72 15.276 13.032 14.436C13.344 13.596 13.74 12.828 14.22 12.132C14.724 11.412 15.312 10.848 15.984 10.44V10.296L0 10.764V6.12L15.984 6.588V6.444C15.288 5.916 14.676 5.316 14.148 4.644C13.62 3.948 13.188 3.204 12.852 2.412C12.54 1.596 12.276 0.792001 12.06 0H17.316C17.484 1.032 17.736 2.016 18.072 2.952C18.432 3.888 18.888 4.716 19.44 5.436C19.992 6.156 20.64 6.708 21.384 7.092V9.792C20.28 10.368 19.392 11.292 18.72 12.564C18.048 13.836 17.58 15.288 17.316 16.92H12.276Z" fill="currentColor"/></svg>
-                                </span>
-                              </span>
-                            </button>
                           </div>
                         </div>
                       </div>
@@ -132,15 +118,6 @@ export default function LandingContent() {
                           <h3 className="c-title-3">Line-by-line diff</h3>
                           <p>Resync compares repair items, square footage quantities, labor rates, and material costs side by side — surfacing every missing item and pricing discrepancy instantly.</p>
                           <div className="cards-stack_btn_wrap">
-                            <button type="button" className="g_btn_wrap cc-white" data-go-screen="compare">
-                              <span className="g_btn_bg"></span>
-                              <span className="g_btn_layout">
-                                <span className="c-title-5">See comparison table</span>
-                                <span className="g_btn_icon_wrap">
-                                  <svg viewBox="0 0 22 17" fill="none" className="g_btn_icon_svg g_svg"><path d="M12.276 16.92C12.468 16.104 12.72 15.276 13.032 14.436C13.344 13.596 13.74 12.828 14.22 12.132C14.724 11.412 15.312 10.848 15.984 10.44V10.296L0 10.764V6.12L15.984 6.588V6.444C15.288 5.916 14.676 5.316 14.148 4.644C13.62 3.948 13.188 3.204 12.852 2.412C12.54 1.596 12.276 0.792001 12.06 0H17.316C17.484 1.032 17.736 2.016 18.072 2.952C18.432 3.888 18.888 4.716 19.44 5.436C19.992 6.156 20.64 6.708 21.384 7.092V9.792C20.28 10.368 19.392 11.292 18.72 12.564C18.048 13.836 17.58 15.288 17.316 16.92H12.276Z" fill="currentColor"/></svg>
-                                </span>
-                              </span>
-                            </button>
                           </div>
                         </div>
                       </div>
@@ -152,15 +129,6 @@ export default function LandingContent() {
                           <h3 className="c-title-3">Review &amp; justify</h3>
                           <p>Fill in only the blanks that matter. Add field measurements and code notes to each flagged line item — and if the carrier sends Revision 2, only the changes show.</p>
                           <div className="cards-stack_btn_wrap">
-                            <button type="button" className="g_btn_wrap cc-white" data-go-screen="supplement">
-                              <span className="g_btn_bg"></span>
-                              <span className="g_btn_layout">
-                                <span className="c-title-5">Build supplement</span>
-                                <span className="g_btn_icon_wrap">
-                                  <svg viewBox="0 0 22 17" fill="none" className="g_btn_icon_svg g_svg"><path d="M12.276 16.92C12.468 16.104 12.72 15.276 13.032 14.436C13.344 13.596 13.74 12.828 14.22 12.132C14.724 11.412 15.312 10.848 15.984 10.44V10.296L0 10.764V6.12L15.984 6.588V6.444C15.288 5.916 14.676 5.316 14.148 4.644C13.62 3.948 13.188 3.204 12.852 2.412C12.54 1.596 12.276 0.792001 12.06 0H17.316C17.484 1.032 17.736 2.016 18.072 2.952C18.432 3.888 18.888 4.716 19.44 5.436C19.992 6.156 20.64 6.708 21.384 7.092V9.792C20.28 10.368 19.392 11.292 18.72 12.564C18.048 13.836 17.58 15.288 17.316 16.92H12.276Z" fill="currentColor"/></svg>
-                                </span>
-                              </span>
-                            </button>
                           </div>
                         </div>
                       </div>
@@ -172,15 +140,6 @@ export default function LandingContent() {
                           <h3 className="c-title-3">Download PDF report</h3>
                           <p>Export a clean, adjuster-ready PDF comparison report with every dollar difference documented — ready to attach to your insurance supplement request.</p>
                           <div className="cards-stack_btn_wrap">
-                            <button type="button" className="g_btn_wrap cc-white" data-go-screen="report">
-                              <span className="g_btn_bg"></span>
-                              <span className="g_btn_layout">
-                                <span className="c-title-5">Preview PDF report</span>
-                                <span className="g_btn_icon_wrap">
-                                  <svg viewBox="0 0 22 17" fill="none" className="g_btn_icon_svg g_svg"><path d="M12.276 16.92C12.468 16.104 12.72 15.276 13.032 14.436C13.344 13.596 13.74 12.828 14.22 12.132C14.724 11.412 15.312 10.848 15.984 10.44V10.296L0 10.764V6.12L15.984 6.588V6.444C15.288 5.916 14.676 5.316 14.148 4.644C13.62 3.948 13.188 3.204 12.852 2.412C12.54 1.596 12.276 0.792001 12.06 0H17.316C17.484 1.032 17.736 2.016 18.072 2.952C18.432 3.888 18.888 4.716 19.44 5.436C19.992 6.156 20.64 6.708 21.384 7.092V9.792C20.28 10.368 19.392 11.292 18.72 12.564C18.048 13.836 17.58 15.288 17.316 16.92H12.276Z" fill="currentColor"/></svg>
-                                </span>
-                              </span>
-                            </button>
                           </div>
                         </div>
                       </div>
@@ -205,17 +164,7 @@ export default function LandingContent() {
                     </div>
                   </div>
 
-                  <button type="button" className="feat-services_trigger" data-go-screen="upload">
-                    <span className="c-title-2 cc-light">
-                      <strong>Every line item. Every dollar.</strong> Don’t spend 3 hours highlighting PDFs by hand — let Resync catch what adjusters cut.
-                    </span>
-                    <span className="feat-services_inline_btn">
-                      <span className="feat-services_inline_text">Compare now</span>
-                      <span className="feat-services_inline_icon">
-                        <svg viewBox="0 0 16 16" fill="none" className="g_svg"><path d="M9.06069 13.6797C9.18869 13.1357 9.35669 12.5837 9.56469 12.0237C9.78869 11.4637 10.0687 10.9517 10.4047 10.4877C10.7407 10.0077 11.1327 9.63969 11.5807 9.38369V9.28769L0.804687 9.57569V6.47969L11.5807 6.79169V6.69569C11.1007 6.35969 10.6847 5.95969 10.3327 5.49569C9.99669 5.03169 9.70869 4.53569 9.46869 4.00769C9.24469 3.46369 9.05269 2.92769 8.89269 2.39969H12.4207C12.5487 3.08769 12.7327 3.74369 12.9727 4.36769C13.2127 4.99169 13.5087 5.54369 13.8607 6.02369C14.2287 6.48769 14.6687 6.84769 15.1807 7.10369V8.95169C14.4447 9.33569 13.8527 9.95169 13.4047 10.7997C12.9567 11.6317 12.6287 12.5917 12.4207 13.6797H9.06069Z" fill="currentColor"/></svg>
-                      </span>
-                    </span>
-                  </button>
+                  <p className="c-title-2 cc-light"><strong>Every line item. Every dollar.</strong> Don’t spend 3 hours highlighting PDFs by hand — let Resync catch what adjusters cut.</p>
                 </div>
               </div>
             </div>
@@ -281,15 +230,6 @@ export default function LandingContent() {
                       <h3 className="c-title-3">Your first claim is free</h3>
                       <p className="c-text-2" style={{ marginTop: "0.45rem", opacity: 0.85 }}>No card, no subscription. Pay only when Resync finds money worth supplementing.</p>
                     </div>
-                    <button type="button" className="g_btn_wrap cc-black" data-go-screen="upload">
-                      <span className="g_btn_bg"></span>
-                      <span className="g_btn_layout">
-                        <span className="c-title-5">Start free</span>
-                        <span className="g_btn_icon_wrap">
-                          <svg viewBox="0 0 22 17" fill="none" className="g_btn_icon_svg g_svg"><path d="M12.276 16.92C12.468 16.104 12.72 15.276 13.032 14.436C13.344 13.596 13.74 12.828 14.22 12.132C14.724 11.412 15.312 10.848 15.984 10.44V10.296L0 10.764V6.12L15.984 6.588V6.444C15.288 5.916 14.676 5.316 14.148 4.644C13.62 3.948 13.188 3.204 12.852 2.412C12.54 1.596 12.276 0.792001 12.06 0H17.316C17.484 1.032 17.736 2.016 18.072 2.952C18.432 3.888 18.888 4.716 19.44 5.436C19.992 6.156 20.64 6.708 21.384 7.092V9.792C20.28 10.368 19.392 11.292 18.72 12.564C18.048 13.836 17.58 15.288 17.316 16.92H12.276Z" fill="currentColor"/></svg>
-                        </span>
-                      </span>
-                    </button>
                   </div>
 
                   {/* What Every Report Shows (from wireframe) */}

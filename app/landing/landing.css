@@ -213,6 +213,8 @@
       :where(.resync-landing) .app_shell { padding: 5.5rem 1.25rem 6.5rem 1.25rem; }
     }
 
+    :where(.resync-landing.resync-marketing) .container-small { margin-inline: auto; }
+
     /* Underline hover animation */
     :where(.resync-landing) [data-underline-link] {
       position: relative;
@@ -615,6 +617,7 @@
       position: relative;
       padding-left: 9rem;
     }
+    :where(.resync-landing.resync-marketing) .cards-stack_layout { padding-left: 0; }
     :where(.resync-landing) .cards-stack_left_wrap {
       flex: 0 0 25rem;
       position: sticky;
