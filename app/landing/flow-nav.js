@@ -11,7 +11,7 @@ export default function FlowNav({ screen, menuOpen }) {
         <button type="button" className="g_btn_wrap" id="topRightCta">
           <span className="g_btn_bg"></span>
           <span className="g_btn_layout">
-            <span className="c-title-5" id="topRightCtaText">{screen === "upload" ? "New claim" : "Start free claim"}</span>
+            <span className="c-title-5" id="topRightCtaText">{screen === "home" ? "Start free claim" : "New claim"}</span>
           </span>
         </button>
       </div>
@@ -31,7 +31,7 @@ export default function FlowNav({ screen, menuOpen }) {
               </button>
             </li>
             <li className="g_nav_bar_menu_item">
-              <button type="button" className="g_nav_bar_menu_link cc-blue" data-nav-screen="compare">
+              <button type="button" className={screen === "compare" ? "g_nav_bar_menu_link cc-blue is-active" : "g_nav_bar_menu_link cc-blue"} aria-current={screen === "compare" ? "page" : undefined} data-nav-screen="compare">
                 <span>2 Compare</span>
                 <svg viewBox="0 0 24 24" fill="none" className="nav_step_check"><path d="M20 7L10 17L5 12" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg>
               </button>
@@ -58,7 +58,7 @@ export default function FlowNav({ screen, menuOpen }) {
       </nav>
 
       <button type="button" className="g_nav_mob_btn" id="mobMenuBtn" aria-label="Toggle Menu" aria-expanded={menuOpen} aria-controls="navMenuList">
-        <span id="mobCurrentLabel">{screen === "upload" ? "Upload" : "Home"}</span>
+        <span id="mobCurrentLabel">{screen === "compare" ? "Compare" : screen === "upload" ? "Upload" : "Home"}</span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 8H20M4 16H20" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/></svg>
       </button>
     </>

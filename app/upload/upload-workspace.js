@@ -8,7 +8,7 @@ const samples = {
   contractor: { name: "contractor-estimate.pdf", summary: "42 line items · Text-based PDF · Total $21,530" },
   carrier: { name: "carrier-estimate-rev1.pdf", summary: "36 line items · Text-based PDF · Total $18,460" },
 };
-const previews = { compare: "compare-preview", supplement: "supplement-preview", report: "report-preview" };
+const previews = { supplement: "supplement-preview", report: "report-preview" };
 
 function EstimateDropzone({ label, color, estimate, onChange }) {
   const [dragging, setDragging] = useState(false);
@@ -102,6 +102,19 @@ export default function UploadWorkspace() {
     setNotice("");
   }
 
+  function compareEstimates() {
+    const { contractor, carrier } = estimates;
+    if (!contractor || !carrier) {
+      setNotice("Select both estimate PDFs or load the sample estimates.");
+      return;
+    }
+    if (Boolean(contractor.file) !== Boolean(carrier.file)) {
+      setNotice("Choose two of your own PDFs or load both sample estimates.");
+      return;
+    }
+    router.push(contractor.file ? "/compare?source=upload" : "/compare");
+  }
+
   function handleNavigation(event) {
     const button = event.target.closest("button");
     if (!button) return;
@@ -114,6 +127,7 @@ export default function UploadWorkspace() {
     if (button.id === "topRightCta") reset({});
     else if (button.id === "navPricingBtn") router.push("/home#pricingSection");
     else if (screen === "landing") router.push("/home");
+    else if (screen === "compare") compareEstimates();
     else if (previews[screen]) router.push(`/home#${previews[screen]}`);
   }
 
@@ -144,11 +158,7 @@ export default function UploadWorkspace() {
 
         <div className="upload_footer_bar">
           <div className="upload_primary_actions">
-            <button type="button" className="g_btn_wrap cc-orange" onClick={() => setNotice(
-              estimates.contractor && estimates.carrier
-                ? "Both estimates are selected. Comparison is coming in a later update."
-                : "Select both estimate PDFs or load the sample estimates."
-            )}>
+            <button type="button" className="g_btn_wrap cc-orange" onClick={compareEstimates}>
               <span className="g_btn_bg" />
               <span className="g_btn_layout">
                 <span className="c-title-5">Compare estimates</span>

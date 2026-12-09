@@ -1,0 +1,188 @@
+    /* Screen 2: Compare Estimates */
+    :where(.resync-compare) .compare_grid {
+      display: grid;
+      grid-template-columns: minmax(14rem, 0.8fr) minmax(0, 2fr);
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+    :where(.resync-compare) .compare_summary_card {
+      background-color: var(--blue);
+      color: var(--off-black);
+      border-radius: 2rem;
+      padding: 2.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+    :where(.resync-compare) .compare_big_num {
+      font-size: clamp(3.25rem, 2.5rem + 2.2vw, 4.75rem);
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 0.95;
+      margin: 1rem 0 0.5rem;
+    }
+    :where(.resync-compare) .compare_totals_box {
+      border-top: 1px solid rgba(24, 23, 24, 0.22);
+      padding-top: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    :where(.resync-compare) .compare_total_line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.05rem;
+    }
+
+    :where(.resync-compare) .compare_table_card {
+      background-color: var(--off-white);
+      color: var(--off-black);
+      border-radius: 2rem;
+      padding: 2.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      overflow: hidden;
+    }
+    :where(.resync-compare) .filter_row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    :where(.resync-compare) .filter_pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    :where(.resync-compare) .filter_btn {
+      border: 1px solid rgba(24, 23, 24, 0.25);
+      border-radius: 5rem;
+      padding: 0.42rem 0.9rem;
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    :where(.resync-compare) .filter_btn.is-active {
+      background-color: var(--off-black);
+      color: var(--off-white);
+      border-color: var(--off-black);
+    }
+
+    :where(.resync-compare) .diff_table_wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    :where(.resync-compare) .diff_table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    :where(.resync-compare) .diff_table thead th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(24, 23, 24, 0.55);
+      padding: 0.75rem 0.75rem 0.9rem;
+      border-bottom: 1px solid rgba(24, 23, 24, 0.14);
+      white-space: nowrap;
+    }
+    :where(.resync-compare) .diff_table tbody :is(th, td) {
+      padding: 1.1rem 0.75rem;
+      border-bottom: 1px solid rgba(24, 23, 24, 0.1);
+      vertical-align: middle;
+    }
+    :where(.resync-compare) .diff_row {
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    :where(.resync-compare) .diff_row:hover { background-color: rgba(24, 23, 24, 0.045); }
+    :where(.resync-compare) .diff_row.is-selected { background-color: rgba(93, 157, 197, 0.18); }
+
+    /* Original Entries Inspector Drawer */
+    :where(.resync-compare) .inspector_panel {
+      margin-top: 1.5rem;
+      background-color: var(--off-black-card);
+      border: 1px solid rgba(244, 239, 232, 0.16);
+      border-radius: 1.75rem;
+      padding: 2rem 2.25rem;
+    }
+    :where(.resync-compare) .inspector_grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+    }
+    :where(.resync-compare) .inspector_entry {
+      background-color: rgba(244, 239, 232, 0.05);
+      border: 1px solid rgba(244, 239, 232, 0.12);
+      border-radius: 1.15rem;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    :where(.resync-compare) .inspector_entry.cc-carrier {
+      border-color: rgba(252, 65, 9, 0.45);
+    }
+
+    @media (max-width: 1080px) {
+      :where(.resync-compare) .compare_grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 767px) {
+      :where(.resync-compare) .compare_table_card, :where(.resync-compare) .compare_summary_card, :where(.resync-compare) .inspector_panel { padding: 1.5rem; }
+      :where(.resync-compare) .inspector_grid { grid-template-columns: 1fr; }
+    }
+
+    :where(.resync-compare) .compare_header,
+    :where(.resync-compare) .inspector_header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    :where(.resync-compare) .compare_header { margin-bottom: 1.25rem; }
+    :where(.resync-compare) .compare_totals_box dd { font-weight: 700; white-space: nowrap; }
+    :where(.resync-compare) .compare_total_line { gap: 0.75rem; }
+    :where(.resync-compare) .compare_gap_percent { padding-top: 0.6rem; border-top: 1px dashed rgba(24, 23, 24, 0.25); }
+    :where(.resync-compare) .compare_muted { opacity: 0.72; }
+    :where(.resync-compare) .diff_table { min-width: 31rem; }
+    :where(.resync-compare) .diff_table .diff_amount { text-align: right; font-weight: 700; white-space: nowrap; }
+    :where(.resync-compare) .diff_amount.has-difference { color: #a13213; }
+    :where(.resync-compare) .diff_row_label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; margin-bottom: 0.25rem; }
+    :where(.resync-compare) .diff_row_label button { font-weight: 700; text-decoration: underline; text-underline-offset: 0.15em; }
+    :where(.resync-compare) .diff_tag { padding: 0.27rem 0.55rem; font-size: 0.75rem; }
+    :where(.resync-compare) .inspector_header h2 { margin-top: 0.3rem; }
+    :where(.resync-compare) .inspector_dialog {
+      margin: auto;
+      width: min(52rem, calc(100% - 2rem));
+      max-height: calc(100dvh - 2rem);
+      padding: 0;
+      color: var(--off-white);
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    :where(.resync-compare) .inspector_dialog::backdrop { background: rgb(24 23 24 / 70%); }
+    :where(.resync-compare) .inspector_dialog_content { padding: clamp(1.15rem, 4vw, 2.25rem); }
+    :where(.resync-compare) .inspector_dialog .inspector_header { flex-wrap: nowrap; align-items: flex-start; }
+    :where(.resync-compare) .inspector_tag { margin-top: 0.75rem; }
+    :where(.resync-compare) .inspector_close {
+      display: grid;
+      place-items: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      border: 1px solid rgb(244 239 232 / 30%);
+      border-radius: var(--radius-round);
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+    :where(.resync-compare) .inspector_close:hover { background: var(--off-white); color: var(--off-black); }
+    :where(.resync-compare) .inspector_entry_label { color: var(--blue); font-weight: 700; }
+    :where(.resync-compare) .cc-carrier .inspector_entry_label { color: var(--pink); }
+    :where(.resync-compare) .compare_footer { margin-top: 1.5rem; }
+    :where(.resync-compare) .compare_pending_copy { margin-block: 0.65rem 1rem; }
+    :where(.resync-compare) .compare_text_link { text-decoration: underline; text-underline-offset: 0.2em; }
