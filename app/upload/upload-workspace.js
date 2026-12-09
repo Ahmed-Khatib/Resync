@@ -28,7 +28,7 @@ function EstimateDropzone({ label, color, estimate, onChange }) {
   return (
     <section
       aria-label={label}
-      className={`dropzone_card${estimate ? " is-loaded" : ""}${dragging ? " is-dragover" : ""}`}
+      className={`dropzone${dragging ? " is-dragover" : ""}`}
       onDragOver={(event) => {
         event.preventDefault();
         setDragging(true);
@@ -42,19 +42,15 @@ function EstimateDropzone({ label, color, estimate, onChange }) {
         selectFile(event.dataTransfer.files);
       }}
     >
-      <div className="dropzone_header">
-        <span className="c-text-4 dropzone_label">{label}</span>
-        <span className={`g_text_pill${estimate ? " " + color : ""}`}>
-          {estimate ? (estimate.file ? "Ready" : "Sample") : "Required"}
-        </span>
-      </div>
-      <div aria-live="polite">
-        <div className="c-title-5 dropzone_filename">{estimate?.name ?? "Drop a PDF here"}</div>
-        <div className="c-text-4 dropzone_meta">{estimate?.summary ?? "Supports text-based estimate PDFs"}</div>
-      </div>
+      <svg className={`dropzone_icon ${color}`} viewBox="0 0 64 76" fill="none" aria-hidden="true">
+        <path d="M12 2h26l24 24v38a10 10 0 0 1-10 10H12A10 10 0 0 1 2 64V12A10 10 0 0 1 12 2Z" fill="currentColor" />
+        <path d="M38 2v17a7 7 0 0 0 7 7h17" fill="var(--off-white)" opacity=".55" />
+        <path d="M16 40h31M16 49h24M16 58h28" stroke="var(--off-black)" strokeWidth="2.5" strokeLinecap="round" />
+      </svg>
+      <h2 className="c-title-5">{label}</h2>
       <div className="dropzone_actions">
         <label className="small_outline_btn">
-          {estimate ? "Replace file" : "Choose PDF"}
+          {estimate ? "Replace file" : "Choose file"}
           <input
             className="sr-only"
             type="file"
@@ -75,6 +71,14 @@ function EstimateDropzone({ label, color, estimate, onChange }) {
           </button>
         )}
       </div>
+      <div className="c-text-4 dropzone_meta" aria-live="polite">
+        {estimate ? (
+          <>
+            <span className="dropzone_filename">{estimate.name}</span>
+            <span>{estimate.file ? estimate.summary : `Sample · ${estimate.summary}`}</span>
+          </>
+        ) : "or drop a PDF here"}
+      </div>
       {error && <p className="c-text-4 upload_error" role="alert">{error}</p>}
     </section>
   );
@@ -83,7 +87,7 @@ function EstimateDropzone({ label, color, estimate, onChange }) {
 export default function UploadWorkspace() {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [estimates, setEstimates] = useState(samples);
+  const [estimates, setEstimates] = useState({});
   const [dropzoneVersion, setDropzoneVersion] = useState(0);
   const [notice, setNotice] = useState("");
 
@@ -135,8 +139,8 @@ export default function UploadWorkspace() {
         </p>
 
         <div className="upload_grid" key={dropzoneVersion}>
-          <EstimateDropzone label="Your estimate" color="cc-blue" estimate={estimates.contractor} onChange={(estimate) => updateEstimate("contractor", estimate)} />
-          <EstimateDropzone label="Insurance estimate" color="cc-purple" estimate={estimates.carrier} onChange={(estimate) => updateEstimate("carrier", estimate)} />
+          <EstimateDropzone label="Contractor" color="cc-blue" estimate={estimates.contractor} onChange={(estimate) => updateEstimate("contractor", estimate)} />
+          <EstimateDropzone label="Insurance" color="cc-purple" estimate={estimates.carrier} onChange={(estimate) => updateEstimate("carrier", estimate)} />
         </div>
 
         <div className="upload_footer_bar">
@@ -157,7 +161,7 @@ export default function UploadWorkspace() {
             <span className="c-text-4 upload_meta">First claim free · Revisions included</span>
           </div>
           <button type="button" className="c-text-3 upload_text_button" onClick={() => reset(samples, "Sample water-loss estimates loaded.")}>
-            Reset to sample water-loss PDFs
+            Load sample water-loss PDFs
           </button>
         </div>
         <div className="c-text-4 upload_notice" role="status">{notice}</div>

@@ -39,76 +39,69 @@
     :where(.resync-upload) .upload_grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1.5rem;
-      margin-top: 2.25rem;
+      gap: clamp(0.6rem, 3vw, 2.5rem);
+      width: min(100%, 36rem);
+      margin: 2.25rem auto 0;
     }
-    :where(.resync-upload) .dropzone_card {
-      background-color: #ebe4da;
-      color: var(--off-black);
-      border: 1.5px dashed rgba(24, 23, 24, 0.28);
-      border-radius: 1.5rem;
-      padding: 2.25rem;
+    :where(.resync-upload) .dropzone {
       display: flex;
       flex-direction: column;
-      gap: 1rem;
-      position: relative;
-      transition: border-color 0.25s ease, background-color 0.25s ease, border-radius 0.4s var(--ease-radius);
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem 0.25rem;
+      border: 1px dashed transparent;
+      border-radius: var(--radius-16);
+      text-align: center;
     }
-    :where(.resync-upload) .dropzone_card.is-loaded {
-      border-style: solid;
-      border-color: var(--off-black);
-      background-color: #ffffff;
+    :where(.resync-upload) .dropzone.is-dragover {
+      border-color: var(--pink);
+      background: var(--off-black-elevated);
     }
-    :where(.resync-upload) .dropzone_card.is-dragover {
-      border-color: var(--orange);
-      background-color: #fff2ed;
-      border-radius: 2rem;
+    :where(.resync-upload) .dropzone_icon {
+      width: clamp(3.75rem, 8vw, 5.5rem);
+      height: auto;
+      margin-bottom: 0.25rem;
     }
+    :where(.resync-upload) .dropzone_icon.cc-blue { color: var(--blue); }
+    :where(.resync-upload) .dropzone_icon.cc-purple { color: var(--purple); }
     :where(.resync-upload) .dropzone_actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
       gap: 0.65rem;
-      margin-top: 0.5rem;
     }
     :where(.resync-upload) .small_outline_btn {
-      border: 1.25px solid var(--off-black);
-      border-radius: 5rem;
-      padding: 0.58rem 1.2rem;
+      position: relative;
+      cursor: pointer;
+      border: 1px solid var(--off-white);
+      border-radius: var(--radius-round);
+      padding: 0.58rem 0.85rem;
       font-size: 0.92rem;
       font-weight: 600;
-      transition: border-radius 0.35s var(--ease-radius), background-color 0.2s ease, color 0.2s ease;
     }
     :where(.resync-upload) .small_outline_btn:hover {
-      border-radius: 0.6rem;
-      background-color: var(--off-black);
-      color: var(--off-white);
+      background-color: var(--off-white);
+      color: var(--off-black);
+    }
+    :where(.resync-upload) .small_outline_btn:focus-within {
+      outline: 2px solid var(--pink);
+      outline-offset: 3px;
     }
     :where(.resync-upload) .upload_footer_bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.25rem;
-      margin-top: 2.5rem;
-      padding-top: 2rem;
+      display: grid;
+      justify-items: center;
+      gap: 1rem;
+      margin-top: 1.75rem;
+      padding-top: 1.75rem;
       border-top: 1px solid rgba(244, 239, 232, 0.25);
+      text-align: center;
     }
-
-    @media (max-width: 767px) {
-      :where(.resync-upload) .upload_grid { grid-template-columns: 1fr; }
-      :where(.resync-upload) .dropzone_card { padding: 1.25rem; }
-    }
-
     :where(.resync-upload) .upload_intro { margin-top: 0.85rem; max-width: 40rem; opacity: 0.78; }
-    :where(.resync-upload) .dropzone_header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; }
-    :where(.resync-upload) .dropzone_label { font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.65; }
-    :where(.resync-upload) .dropzone_filename { display: block; overflow-wrap: anywhere; }
-    :where(.resync-upload) .dropzone_meta { margin-top: 0.35rem; opacity: 0.68; }
-    :where(.resync-upload) .small_outline_btn { position: relative; cursor: pointer; }
-    :where(.resync-upload) .small_outline_btn:focus-within { outline: 2px solid currentColor; outline-offset: 3px; }
-    :where(.resync-upload) .upload_primary_actions { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+    :where(.resync-upload) .dropzone_filename { display: block; margin-bottom: 0.25rem; font-weight: 700; }
+    :where(.resync-upload) .dropzone_meta { width: 100%; opacity: 0.72; overflow-wrap: anywhere; }
+    :where(.resync-upload) .upload_primary_actions { display: grid; justify-items: center; gap: 0.75rem; }
     :where(.resync-upload) .upload_meta { opacity: 0.7; }
     :where(.resync-upload) .upload_text_button { text-decoration: underline; opacity: 0.72; }
-    :where(.resync-upload) .upload_error { color: #9c2818; }
-    :where(.resync-upload) .upload_notice:not(:empty) { margin-top: 1rem; }
+    :where(.resync-upload) .upload_error { color: var(--pink); }
+    :where(.resync-upload) .upload_notice:not(:empty) { margin-top: 1rem; text-align: center; }
