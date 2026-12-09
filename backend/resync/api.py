@@ -19,9 +19,9 @@ from .report_pdf import build_report_pdf
 from .store import ComparisonStore
 from .supplement import Selection, SelectionError, build_supplement_pdf, create_draft, itemized_summary_text
 
-ROOT = Path(__file__).resolve().parents[2]
-SAMPLES_DIR = ROOT / "samples"
-FRONTEND_DIST = ROOT / "frontend" / "dist"
+BACKEND_DIR = Path(__file__).resolve().parents[1]
+SAMPLES_DIR = BACKEND_DIR / "samples"
+FRONTEND_DIST = BACKEND_DIR.parent / "frontend" / "dist"
 SAMPLE_FILES = {
     "contractor": "sample_contractor_estimate.pdf",
     "adjuster": "sample_adjuster_estimate.pdf",

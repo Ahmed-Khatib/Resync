@@ -1,6 +1,6 @@
 """Generate the two SYNTHETIC sample estimate PDFs used for the demo and tests.
 
-    python scripts/generate_samples.py            # writes ../samples/*.pdf
+    python scripts/generate_samples.py            # writes samples/*.pdf
 
 All companies, people, addresses and claim numbers are fictional. The expected
 comparison results are documented in samples/EXPECTED_RESULTS.md.
@@ -16,7 +16,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 
-OUT = Path(__file__).resolve().parents[2] / "samples"
+OUT = Path(__file__).resolve().parents[1] / "samples"
 
 # (line, code, description, qty, unit, unit_price, total)  -- None unit_price prints "--"
 CONTRACTOR = {

@@ -3,6 +3,6 @@
 !backend/requirements.txt
 !backend/resync/
 !backend/resync/**
-!samples/
-!samples/*.pdf
+!backend/samples/
+!backend/samples/*.pdf
 **/__pycache__/

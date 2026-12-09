@@ -1,6 +1,6 @@
 # Resync
 
-The Next.js app in `app/` is the UI. The FastAPI app in `backend/` reads estimates, compares items, and generates reports and supplement drafts. The sample PDFs in `samples/` exercise the real backend.
+The Next.js app in `app/` is the UI. The FastAPI app in `backend/` reads estimates, compares items, and generates reports and supplement drafts. The sample PDFs in `backend/samples/` exercise the real backend.
 
 ## Run locally
 
@@ -22,7 +22,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. On **Upload estimates**, load the synthetic samples or choose your own supported PDFs. Standard reading expects text-based line items with description, quantity, unit, unit price, and total on a single extracted line. The [sample expectations](samples/EXPECTED_RESULTS.md) show the known comparison and draft totals.
+Open `http://localhost:3000`. On **Upload estimates**, load the synthetic samples or choose your own supported PDFs. Standard reading expects text-based line items with description, quantity, unit, unit price, and total on a single extracted line. The [sample expectations](backend/samples/EXPECTED_RESULTS.md) show the known comparison and draft totals.
 
 AI reading and AI considerations are optional. Standard reading is the default and requires no API key.
 

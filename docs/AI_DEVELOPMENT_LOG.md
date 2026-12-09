@@ -24,14 +24,14 @@ machine from a written MVP specification prompt and the team's project-context h
 | Synthetic sample generator and demo script | `backend/scripts/*.py`, `samples/*` |
 | Tests | `backend/tests/*`, `frontend/src/logic.test.ts` |
 | Web UI | `frontend/src/*` |
-| Documentation | `README.md`, `docs/*`, `samples/EXPECTED_RESULTS.md` |
+| Documentation | `README.md`, `docs/*`, `backend/samples/EXPECTED_RESULTS.md` |
 
 **Verification performed during the session (automated, by the AI agent):**
 
 * `pytest`: 93 backend tests passing (parsing, extraction errors, matching, gaps, sorting, duplicates,
   missing values, incompatible units, supplement totals, API).
 * `vitest`: 5 frontend tests passing; `npm run build` (TypeScript strict) succeeds.
-* Sample acceptance test: the hand-computed expected results in `samples/EXPECTED_RESULTS.md` match
+* Sample acceptance test: the hand-computed expected results in `backend/samples/EXPECTED_RESULTS.md` match
   the program output exactly.
 * Browser walkthrough of the built UI on localhost with the synthetic samples: upload, compare,
   search/filter, reasoning view, review-item validation, draft generation (server total $1,490.20),

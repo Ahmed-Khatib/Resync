@@ -18,6 +18,7 @@ from pathlib import Path
 import httpx
 
 ROOT = Path(__file__).resolve().parents[2]
+SAMPLES = ROOT / "backend" / "samples"
 
 
 def main() -> None:
@@ -30,8 +31,8 @@ def main() -> None:
 
     with httpx.Client(base_url=args.url, timeout=60) as client:
         files = {
-            "contractor_pdf": ("contractor.pdf", (ROOT / "samples/sample_contractor_estimate.pdf").read_bytes(), "application/pdf"),
-            "adjuster_pdf": ("adjuster.pdf", (ROOT / "samples/sample_adjuster_estimate.pdf").read_bytes(), "application/pdf"),
+            "contractor_pdf": ("contractor.pdf", (SAMPLES / "sample_contractor_estimate.pdf").read_bytes(), "application/pdf"),
+            "adjuster_pdf": ("adjuster.pdf", (SAMPLES / "sample_adjuster_estimate.pdf").read_bytes(), "application/pdf"),
         }
         r = client.post("/api/compare", files=files)
         r.raise_for_status()

@@ -11,7 +11,7 @@ from reportlab.pdfgen import canvas
 from resync.compare import compare_documents
 from resync.models import LineItem
 
-SAMPLES = Path(__file__).resolve().parents[2] / "samples"
+SAMPLES = Path(__file__).resolve().parents[1] / "samples"
 
 
 def D(x) -> Decimal | None:
