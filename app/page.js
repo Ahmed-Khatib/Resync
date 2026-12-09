@@ -1,3 +1,5 @@
-export default function Home() {
-  return <main><h1>Next.js</h1></main>;
+import { redirect } from "next/navigation";
+
+export default function IndexPage() {
+  redirect("/home");
 }

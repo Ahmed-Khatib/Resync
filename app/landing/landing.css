@@ -559,12 +559,26 @@
       padding: 8rem 0 4rem;
       position: relative;
     }
-    :where(.resync-landing) .hero_kicker_row {
+    :where(.resync-landing) .hero_title {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.65rem;
-      margin-bottom: 2rem;
+      gap: 0.3em 0.24em;
+    }
+    :where(.resync-landing) .g_text_pill.hero_audience {
+      max-width: 100%;
+      padding: 0.4em 0.75em;
+      font-size: clamp(1rem, 0.6rem + 2vw, 2.45rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    :where(.resync-landing) .hero_summary {
+      max-width: 42rem;
+      margin-top: 1.35rem;
+      color: rgba(244, 239, 232, 0.78);
     }
     :where(.resync-landing) .hero_cta_row {
       display: flex;

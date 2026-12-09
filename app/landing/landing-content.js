@@ -104,15 +104,12 @@ export default function LandingContent() {
             <div className="container">
               <div className="container-medium">
                 <div className="container-small">
-                  <div className="hero_kicker_row">
-                    <span className="g_text_pill cc-pink">For Restoration Contractors</span>
-                    <span className="g_text_pill">PDF Estimate Diff Engine</span>
-                  </div>
-                  <h1 className="c-title-1 cc-light">
-                    Resync is the space where <strong>contractor scope and carrier payouts connect.</strong>
+                  <h1 className="c-title-1 cc-light hero_title">
+                    <span>Resync is the space for</span>
+                    <span className="g_text_pill cc-pink hero_audience">@Restoration Contractor</span>
                   </h1>
-                  <p className="c-text-1" style={{ maxWidth: "44rem", marginTop: "1.75rem", color: "rgba(244, 239, 232, 0.78)" }}>
-                    Upload your repair estimate and the insurance carrier’s PDF. We line up every item, flag missing scope and pricing cuts in seconds, and build your PDF supplement report.
+                  <p className="c-text-1 hero_summary">
+                    Compare both estimate PDFs, spot missing work and price gaps, and download a supplement report.
                   </p>
 
                   <div className="hero_cta_row">
