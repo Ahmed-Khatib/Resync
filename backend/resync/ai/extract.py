@@ -11,6 +11,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import io
+import logging
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -25,6 +26,7 @@ from ..money import parse_number, usd
 from ..normalize import normalize_unit
 from .client import AIError, call_structured
 
+log = logging.getLogger(__name__)
 PAGES_PER_CHUNK = 6
 MAX_PARALLEL_CALLS = 6
 MAX_PAGES = 150
@@ -229,6 +231,8 @@ def extract_with_ai(data: bytes, source: Source, pool: ThreadPoolExecutor | None
     key = hashlib.sha256(data).hexdigest() + source
     cached = _cache_get(key)
     pieces, page_count = split_pdf(data, label)
+    log.info("AI PDF extraction: source=%s pages=%d chunks=%d cache_hit=%s",
+             source, page_count, len(pieces), cached is not None)
     if cached is None:
         own_pool = pool is None
         pool = pool or ThreadPoolExecutor(max_workers=MAX_PARALLEL_CALLS)

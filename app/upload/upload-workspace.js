@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import FlowNav from "../landing/flow-nav";
 import { getSampleEstimate, runComparison, workflowPath } from "../resync-api";
-
-const maxFileBytes = 15 * 1024 * 1024;
+import { maxUploadBytes } from "../upload-limit";
 
 function selectedFile(file) {
   return { name: file.name, file, summary: `PDF selected · ${Math.max(1, Math.round(file.size / 1024))} KB` };
@@ -22,8 +21,8 @@ function EstimateDropzone({ label, color, estimate, onChange, busy }) {
       setError("Choose one non-empty PDF.");
       return;
     }
-    if (file.size > maxFileBytes) {
-      setError("Choose a PDF under 15 MB.");
+    if (file.size > maxUploadBytes) {
+      setError("The two PDFs must total 4 MB or less.");
       return;
     }
     setError("");
@@ -154,6 +153,10 @@ export default function UploadWorkspace() {
     }
     if (Boolean(contractor.isSample) !== Boolean(carrier.isSample)) {
       setNotice("Choose two of your own PDFs or load both sample estimates.");
+      return;
+    }
+    if (contractor.file.size + carrier.file.size > maxUploadBytes) {
+      setNotice("The two PDFs must total 4 MB or less.");
       return;
     }
     const result = await runTask("Comparing estimates…", (signal) => runComparison(contractor.file, carrier.file, signal));

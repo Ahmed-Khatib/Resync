@@ -1,4 +1,9 @@
+import { categories, money, rowTitle, toCents, typeLabel } from "./comparison-values";
+import { textPdf } from "./pdf";
+
 const api = "/api";
+const comparisonKey = "resync.comparison";
+let currentComparison;
 
 async function request(path, options) {
   let response;
@@ -20,8 +25,13 @@ async function request(path, options) {
   throw new Error(Array.isArray(body?.detail) ? "Some required information is missing or invalid." : "Resync could not complete this request.");
 }
 
-function comparisonPath(id) {
-  return `/comparisons/${encodeURIComponent(id)}`;
+function saveComparison(comparison) {
+  currentComparison = comparison;
+  try {
+    sessionStorage.setItem(comparisonKey, JSON.stringify(comparison));
+  } catch {
+    // Navigation still works in this tab if browser storage is unavailable.
+  }
 }
 
 export function workflowPath(screen, id) {
@@ -41,12 +51,22 @@ export async function runComparison(contractor, adjuster, signal) {
   const form = new FormData();
   form.set("contractor_pdf", contractor);
   form.set("adjuster_pdf", adjuster);
-  form.set("mode", "ai");
-  return (await request("/compare", { method: "POST", body: form, signal })).json();
+  const comparison = await (await request("/compare", { method: "POST", body: form, signal })).json();
+  signal?.throwIfAborted();
+  saveComparison(comparison);
+  return comparison;
 }
 
 export async function getComparison(id, signal) {
-  return (await request(comparisonPath(id), { signal })).json();
+  signal?.throwIfAborted();
+  if (currentComparison?.comparison_id === id) return currentComparison;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(comparisonKey));
+    if (saved?.comparison_id === id) return saved;
+  } catch {
+    // Missing, blocked or invalid storage requires a new comparison.
+  }
+  throw new Error("This comparison is unavailable in this tab. Upload both estimates again.");
 }
 
 async function post(path, data) {
@@ -58,15 +78,45 @@ async function post(path, data) {
 }
 
 export async function runAIReview(id, location) {
-  return (await post(comparisonPath(id) + "/ai-review", { location })).json();
+  const comparison = await getComparison(id);
+  const rows = comparison.rows.filter((row) => row.category !== "no_difference").slice(0, 30).map((row) => ({
+    id: row.id,
+    contractor: row.contractor?.raw_text || row.contractor?.description,
+    insurance: row.adjuster?.raw_text || row.adjuster?.description,
+  }));
+  if (!rows.length) throw new Error("No flagged line items to review.");
+  const review = await (await post("/review", { location, rows })).json();
+  if (currentComparison?.comparison_id === id || !currentComparison) saveComparison({ ...comparison, ai_review: review });
+  return review;
 }
 
 export async function generateSupplement(id, payload) {
-  return (await post(comparisonPath(id) + "/supplement", payload)).json();
+  const comparison = await getComparison(id);
+  const seen = new Set();
+  let total = 0;
+  const entries = payload.selections.map((selection) => {
+    const row = comparison.rows.find(({ id: rowId }) => rowId === selection.row_id);
+    const cents = toCents(selection.requested_amount);
+    const eligible = row?.contractor && (row.category === "contractor_higher" || (row.category === "needs_review" && selection.reviewed));
+    if (!eligible || !(cents > 0) || seen.has(row.id)) throw new Error("Check the selected line items and enter a positive amount for each.");
+    seen.add(row.id);
+    total += cents;
+    const note = selection.note.trim();
+    return `${rowTitle(row)} — ${money(selection.requested_amount)}${note ? `\n${note}` : ""}`;
+  });
+  if (!entries.length || !Number.isSafeInteger(total)) throw new Error("Select at least one item with a valid amount.");
+  const totalValue = (total / 100).toFixed(2);
+  const claim = Object.entries(payload.claim_info).filter(([, value]) => value.trim())
+    .map(([field, value]) => `${field.replaceAll("_", " ").replace(/^./, (initial) => initial.toUpperCase())}: ${value.trim()}`);
+  const totalLine = `Total requested: ${money(totalValue)}`;
+  const draft = [...claim, "", "Please review the following supplemental repair items:", "", entries.join("\n\n"), "", totalLine].join("\n").trim();
+  const text = payload.text ?? draft;
+  const warnings = text.split(/\r?\n/).includes(totalLine) ? [] : [`Check that the edited draft reflects the itemized total of ${money(totalValue)}.`];
+  return { text, total: totalValue, warnings };
 }
 
-async function saveDownload(response, filename) {
-  const url = URL.createObjectURL(await response.blob());
+function saveDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;
@@ -77,9 +127,27 @@ async function saveDownload(response, filename) {
 }
 
 export async function downloadComparison(id) {
-  await saveDownload(await request(comparisonPath(id) + "/report.pdf"), "resync-comparison-report.pdf");
+  const { summary, documents, rows, ai_review: review } = await getComparison(id);
+  const totals = [
+    `Contractor estimate: ${money(summary.contractor_total)}`, `Insurance estimate: ${money(summary.adjuster_total)}`,
+    `Difference between read totals: ${money(summary.net_difference, true)}`, `Confirmed net gap: ${money(summary.confirmed_net_gap, true)}`,
+    "", "Check the original estimates before relying on this comparison.", "", "PDF reading checks",
+    ...Object.entries(documents).map(([source, doc]) => `${source === "contractor" ? "Contractor" : "Insurance"}: ${doc.item_count} items, ${doc.page_count} pages. Read ${money(doc.items_total)}, printed ${money(doc.stated_total)}.`),
+  ];
+  const items = rows.map((row) => [
+    `${row.id}. ${rowTitle(row)} | ${categories[row.category][0]}`,
+    row.discrepancy_types.map(typeLabel).join(", "),
+    `Contractor ${money(row.contractor?.effective_total)} / Insurance ${money(row.adjuster?.effective_total)} / Gap ${money(row.gap, true)}`,
+    ...[row.contractor, row.adjuster].flatMap((entry, index) => entry ? [`${index ? "Insurance" : "Contractor"} p. ${entry.page}: ${entry.raw_text || entry.description}`] : []),
+    ...row.reasoning,
+  ].join("\n"));
+  const reviews = review ? ["AI considerations to verify", review.summary, ...review.notes.map((note) => `${note.row_id}: ${note.text} Verify with ${note.verify_with}.`), review.disclaimer] : [];
+  const blob = textPdf("Estimate comparison draft", [totals.join("\n"), ...items, reviews.join("\n")].join("\n\n"));
+  saveDownload(blob, "resync-comparison-report.pdf");
 }
 
 export async function downloadSupplement(id, format, payload) {
-  await saveDownload(await post(comparisonPath(id) + `/supplement.${format}`, payload), `resync-supplement-draft.${format}`);
+  const draft = await generateSupplement(id, payload);
+  const blob = format === "pdf" ? textPdf("Supplement request draft", draft.text) : new Blob([draft.text], { type: "text/plain;charset=utf-8" });
+  saveDownload(blob, `resync-supplement-draft.${format}`);
 }

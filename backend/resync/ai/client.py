@@ -47,7 +47,8 @@ def ai_available() -> bool:
 
 
 def _interaction(key: str, payload: dict, deadline: float) -> dict:
-    remaining = deadline - time.monotonic()
+    started = time.monotonic()
+    remaining = deadline - started
     if remaining <= 0:
         raise AIError("ai_unreachable", "Could not reach Gemini in time. Please try again.")
     request = Request(
@@ -58,9 +59,12 @@ def _interaction(key: str, payload: dict, deadline: float) -> dict:
     )
     try:
         with urlopen(request, timeout=min(MAX_INTERACTION_SECONDS, remaining)) as response:
+            log.info("Gemini response received: model=%r elapsed_ms=%d",
+                     payload["model"], (time.monotonic() - started) * 1000)
             result = json.load(response)
     except HTTPError as exc:
-        log.warning("Gemini HTTP error: %s", exc.code)
+        log.warning("Gemini HTTP error: model=%r status=%d elapsed_ms=%d",
+                    payload["model"], exc.code, (time.monotonic() - started) * 1000)
         if exc.code == 401:
             raise AIError("ai_auth", "Gemini rejected the request. Check GEMINI_API_KEY.") from None
         if exc.code == 403:
@@ -112,13 +116,17 @@ def call_structured(
     deadline = time.monotonic() + MAX_REQUEST_SECONDS
     models = model_candidates()
     for index, model in enumerate(models):
+        log.info("Gemini attempt started: model=%r schema=%s attempt=%d/%d",
+                 model, schema.__name__, index + 1, len(models))
         try:
             parsed = _call_model(key, model, system, content, schema, max_tokens, required_tool, deadline)
         except AIError as exc:
-            if exc.code not in RETRYABLE_CODES or index == len(models) - 1 or time.monotonic() >= deadline:
+            retry = exc.code in RETRYABLE_CODES and index + 1 < len(models) and time.monotonic() < deadline
+            log.warning("Gemini attempt failed: model=%r code=%s retry=%s", model, exc.code, retry)
+            if not retry:
                 raise
-            log.info("Gemini attempt failed: model=%s code=%s", model, exc.code)
             continue
+        log.info("Gemini response validated: model=%r schema=%s", model, schema.__name__)
         if on_model:
             on_model(model)
         return parsed

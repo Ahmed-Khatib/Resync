@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import sys
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
@@ -29,6 +30,12 @@ SAMPLE_FILES = {
 
 # Never log request bodies or file contents: estimates contain claim information.
 log = logging.getLogger("resync")
+if not log.handlers:
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(logging.Formatter("%(levelname)s %(name)s %(message)s"))
+    log.addHandler(handler)
+log.setLevel(logging.INFO)
+log.propagate = False
 
 app = FastAPI(title="Resync MVP API", version=__version__)
 store = ComparisonStore()
@@ -112,6 +119,7 @@ async def compare(
 ):
     if mode not in READING_MODES:
         raise ExtractionError("invalid_mode", "Reading mode must be auto, standard or ai.")
+    log.info("Comparison request received: mode=%s ai_configured=%s", mode, ai_available())
     contractor = await _read_upload(contractor_pdf, "Contractor Estimate")
     adjuster = await _read_upload(adjuster_pdf, "Adjuster Estimate")
     # AI reading can take a minute or more; keep the event loop free.
