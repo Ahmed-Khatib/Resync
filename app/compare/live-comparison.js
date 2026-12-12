@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { categories, filterRows, money, rowTitle, typeLabel } from "../comparison-values";
 import { getHealth, runAIReview } from "../resync-api";
-import EntryDialog from "./entry-dialog";
+import ExpandableRow from "./expandable-row";
 
 const filters = [
   ["differences", "Differences only"],
@@ -85,7 +85,6 @@ function AIConsiderations({ comparison }) {
 export default function LiveComparison({ comparison }) {
   const [filter, setFilter] = useState("differences");
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState(null);
   const rows = filterRows(comparison.rows, query, filter);
   const summary = comparison.summary;
   const differenceCount = comparison.rows.filter((row) => row.category !== "no_difference").length;
@@ -123,22 +122,28 @@ export default function LiveComparison({ comparison }) {
                 {rows.map((row) => {
                   const [label, color] = categories[row.category];
                   return (
-                    <tr className="diff_row" key={row.id} onClick={(event) => {
-                      event.currentTarget.querySelector("button").focus({ preventScroll: true });
-                      setSelected(row);
-                    }}>
-                      <th scope="row">
-                        <div className="diff_row_label">
-                          <button type="button" aria-haspopup="dialog">{rowTitle(row)}</button>
-                          <span className={`g_text_pill diff_tag ${color}`}>{label}</span>
+                    <ExpandableRow key={row.id} title={rowTitle(row)} tag={label} tagClass={color}
+                      description={[row.room, ...row.discrepancy_types.map(typeLabel)].filter(Boolean).join(" · ")}
+                      details={<>
+                        <div className="inspector_grid">
+                          <OriginalEntry label="Contractor estimate" item={row.contractor} />
+                          <OriginalEntry label="Insurance estimate" item={row.adjuster} isCarrier />
                         </div>
-                        <p className="c-text-4 compare_muted">{[row.room, ...row.discrepancy_types.map(typeLabel)].filter(Boolean).join(" · ")}</p>
-                      </th>
+                        {(row.reasoning.length > 0 || row.candidates.length > 0) && <div className="compare_ai_result">
+                          <h3 className="c-title-5">Why this was flagged</h3>
+                          <ul className="compare_detail_list c-text-4">
+                            {row.reasoning.map((reason, index) => <li key={index}>{reason}</li>)}
+                            {row.candidates.map(({ item, units_compatible }) => (
+                              <li key={item.id}>Possible insurance match on page {item.page}: {item.description} ({units_compatible ? "compatible units" : "different units"})</li>
+                            ))}
+                          </ul>
+                        </div>}
+                      </>}>
                       {[row.contractor, row.adjuster].map((item, index) => (
                         <td key={index}><strong>{money(item?.effective_total)}</strong>{item?.quantity != null && <div className="c-text-4 compare_muted">{item.quantity} {item.unit}</div>}</td>
                       ))}
                       <td className="diff_amount">{money(row.gap, true)}</td>
-                    </tr>
+                    </ExpandableRow>
                   );
                 })}
                 {!rows.length && <tr><td colSpan={4}>No line items match this filter.</td></tr>}
@@ -148,23 +153,6 @@ export default function LiveComparison({ comparison }) {
         </section>
       </div>
       {!comparison.is_sample && <AIConsiderations comparison={comparison} />}
-      {selected && (
-        <EntryDialog title={rowTitle(selected)} tag={categories[selected.category][0]} color={categories[selected.category][1]} onClose={() => setSelected(null)}>
-          <div className="inspector_grid">
-            <OriginalEntry label="Contractor estimate" item={selected.contractor} />
-            <OriginalEntry label="Insurance estimate" item={selected.adjuster} isCarrier />
-          </div>
-          {(selected.reasoning.length > 0 || selected.candidates.length > 0) && <div className="compare_ai_result">
-            <h3 className="c-title-5">Why this was flagged</h3>
-            <ul className="compare_detail_list c-text-4">
-              {selected.reasoning.map((reason, index) => <li key={index}>{reason}</li>)}
-              {selected.candidates.map(({ item, units_compatible }) =>
-                <li key={item.id}>Possible match on page {item.page}: {item.description} ({units_compatible ? "compatible units" : "different units"})</li>
-              )}
-            </ul>
-          </div>}
-        </EntryDialog>
-      )}
     </>
   );
 }

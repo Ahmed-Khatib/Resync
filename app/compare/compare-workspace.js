@@ -6,7 +6,7 @@ import { useState } from "react";
 import FlowNav from "../landing/flow-nav";
 import { sampleItems } from "./sample-estimates";
 import { carrierTotal, contractorTotal, estimateGap, formatMoney, reportItems } from "../report/report-data";
-import EntryDialog from "./entry-dialog";
+import ExpandableRow from "./expandable-row";
 import LiveComparison from "./live-comparison";
 import { clearActiveComparison, workflowPath } from "../resync-api";
 import { useComparison } from "../use-comparison";
@@ -54,7 +54,6 @@ function Entry({ label, estimate, isCarrier = false }) {
 function SampleComparison() {
   const [filter, setFilter] = useState("diff");
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState(null);
   const terms = query.trim().toLowerCase().split(/\s+/);
   const rows = sampleItems.filter((item) => {
     const matchesFilter = filter === "all" || (filter === "diff" ? item.category !== "matched" : item.category === filter);
@@ -85,24 +84,19 @@ function SampleComparison() {
               <tbody>
                 {rows.map((item) => {
                   const difference = item.contractor.total - item.carrier.total;
-                  const active = selected?.id === item.id;
                   return (
-                    <tr key={item.id} className={`diff_row${active ? " is-selected" : ""}`} onClick={(event) => {
-                      event.currentTarget.querySelector("button").focus({ preventScroll: true });
-                      setSelected(item);
-                    }}>
-                      <th scope="row">
-                        <div className="diff_row_label">
-                          <button type="button" aria-haspopup="dialog" aria-controls={active ? "original-entries" : undefined}>{item.name}</button>
-                          <span className={`g_text_pill diff_tag ${item.tagClass}`}>{item.tag}</span>
+                    <ExpandableRow key={item.id} title={item.name} tag={item.tag} tagClass={item.tagClass}
+                      description={item.detail} details={
+                        <div className="inspector_grid">
+                          <Entry label="Contractor estimate" estimate={item.contractor} />
+                          <Entry label="Insurance estimate" estimate={item.carrier} isCarrier />
                         </div>
-                        <p className="c-text-4 compare_muted">{item.detail}</p>
-                      </th>
+                      }>
                       {[item.contractor, item.carrier].map((estimate, index) => (
                         <td key={index}><strong>{formatMoney(estimate.total)}</strong><div className="c-text-4 compare_muted">{estimate.quantity}</div></td>
                       ))}
                       <td className={`diff_amount${difference ? " has-difference" : ""}`}>{difference > 0 ? "+" : ""}{formatMoney(difference)}</td>
-                    </tr>
+                    </ExpandableRow>
                   );
                 })}
                 {!rows.length && <tr><td colSpan={4}>No line items match this search.</td></tr>}
@@ -111,14 +105,6 @@ function SampleComparison() {
           </div>
         </section>
       </div>
-      {selected && (
-        <EntryDialog title={selected.name} tag={selected.tag} color={selected.tagClass} onClose={() => setSelected(null)}>
-          <div className="inspector_grid">
-            <Entry label="Contractor estimate" estimate={selected.contractor} />
-            <Entry label="Insurance estimate" estimate={selected.carrier} isCarrier />
-          </div>
-        </EntryDialog>
-      )}
     </>
   );
 }
