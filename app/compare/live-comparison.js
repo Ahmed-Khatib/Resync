@@ -139,9 +139,17 @@ export default function LiveComparison({ comparison }) {
                           </ul>
                         </div>}
                       </>}>
-                      {[row.contractor, row.adjuster].map((item, index) => (
-                        <td key={index}><strong>{money(item?.effective_total)}</strong>{item?.quantity != null && <div className="c-text-4 compare_muted">{item.quantity} {item.unit}</div>}</td>
-                      ))}
+                      {[["contractor", row.contractor], ["adjuster", row.adjuster]].map(([source, item]) => {
+                        const missing = row.discrepancy_types.includes(`missing_from_${source}`);
+                        const amount = item?.effective_total ?? (comparison.is_sample && !item && missing ? "0.00" : null);
+                        return (
+                          <td key={source}>
+                            {amount != null ? <strong>{money(amount)}</strong>
+                              : <span className="c-text-4 compare_muted">{item ? "Amount unavailable" : missing ? "Not listed" : "No confirmed match"}</span>}
+                            {item?.quantity != null && <div className="c-text-4 compare_muted">{item.quantity} {item.unit}</div>}
+                          </td>
+                        );
+                      })}
                       <td className="diff_amount">{money(row.gap, true)}</td>
                     </ExpandableRow>
                   );
