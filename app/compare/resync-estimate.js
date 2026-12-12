@@ -13,7 +13,7 @@ export default function ResyncEstimate({ rows, isSample }) {
       <h2 className="c-title-5">Resync estimates</h2>
       <strong className="compare_resync_amount">{money(demo?.amount ?? total)}</strong>
       {demo ? (
-        <p className="c-text-4">Estimated approval · Demo<br />{demo.percent}% of {money(total)} in confirmed supplement items, using fictional approval rates.</p>
+        <p className="c-text-4">Estimated approval · Demo<br />{demo.percent}% of {money(total)} in confirmed supplement items.</p>
       ) : entries.length ? (
         <p className="c-text-4">To review for a supplement. Approval is undetermined from estimates alone.</p>
       ) : (

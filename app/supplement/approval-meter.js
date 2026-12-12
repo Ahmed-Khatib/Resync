@@ -22,7 +22,7 @@ export default function ApprovalMeter({ outlook, isSample }) {
           <meter aria-label={metric} min="0" max="100" value={percent}>{percent}%</meter>
         </>
       )}
-      <p className="c-text-4">{isSample ? "Illustrative estimate based on fictional approval rates." : "Actual approval depends on policy coverage and the insurer’s review."}</p>
+      {!isSample && <p className="c-text-4">Actual approval depends on policy coverage and the insurer’s review.</p>}
     </section>
   );
 }
