@@ -1,5 +1,6 @@
 import { categories, money, rowTitle, toCents, typeLabel } from "./comparison-values";
 import { textPdf } from "./pdf";
+import { assessSupplement } from "./supplement/assessment";
 
 const api = "/api";
 const comparisonKey = "resync.comparison";
@@ -35,7 +36,7 @@ function saveComparison(comparison) {
 }
 
 export function workflowPath(screen, id) {
-  return id ? `/${screen}?id=${encodeURIComponent(id)}` : `/${screen}`;
+  return id && screen !== "supplement" ? `/${screen}?id=${encodeURIComponent(id)}` : `/${screen}`;
 }
 
 export async function getHealth(signal) {
@@ -57,15 +58,30 @@ export async function runComparison(contractor, adjuster, signal) {
   return comparison;
 }
 
-export async function getComparison(id, signal) {
-  signal?.throwIfAborted();
-  if (currentComparison?.comparison_id === id) return currentComparison;
+export function getActiveComparison() {
+  if (currentComparison) return currentComparison;
   try {
     const saved = JSON.parse(sessionStorage.getItem(comparisonKey));
-    if (saved?.comparison_id === id) return saved;
+    if (typeof saved?.comparison_id === "string" && Array.isArray(saved.rows)) return saved;
   } catch {
     // Missing, blocked or invalid storage requires a new comparison.
   }
+  return null;
+}
+
+export function clearActiveComparison() {
+  currentComparison = undefined;
+  try {
+    sessionStorage.removeItem(comparisonKey);
+  } catch {
+    // Browser storage may be unavailable.
+  }
+}
+
+export async function getComparison(id, signal) {
+  signal?.throwIfAborted();
+  const active = getActiveComparison();
+  if (active?.comparison_id === id) return active;
   throw new Error("This comparison is unavailable in this tab. Upload both estimates again.");
 }
 
@@ -93,28 +109,29 @@ export async function runAIReview(id, location) {
 export async function generateSupplement(id, payload) {
   const comparison = await getComparison(id);
   const seen = new Set();
-  let total = 0;
   const entries = payload.selections.map((selection) => {
     const row = comparison.rows.find(({ id: rowId }) => rowId === selection.row_id);
     const cents = toCents(selection.requested_amount);
     const eligible = row?.contractor && (row.category === "contractor_higher" || (row.category === "needs_review" && selection.reviewed));
     if (!eligible || !(cents > 0) || seen.has(row.id)) throw new Error("Check the selected line items and enter a positive amount for each.");
     seen.add(row.id);
-    total += cents;
-    const note = selection.note.trim();
-    return `${rowTitle(row)} — ${money(selection.requested_amount)}${note ? `\n${note}` : ""}`;
+    return { row, cents, note: selection.note.trim(), evidence: selection.evidence?.trim() };
   });
+  const total = entries.reduce((sum, { cents }) => sum + cents, 0);
   if (!entries.length || !Number.isSafeInteger(total)) throw new Error("Select at least one item with a valid amount.");
+  const draftLines = entries.map(({ row, cents, note, evidence }) => [
+    `${rowTitle(row)} — ${money((cents / 100).toFixed(2))}`, note, evidence && `Supporting reference: ${evidence}`,
+  ].filter(Boolean).join("\n"));
   const totalValue = (total / 100).toFixed(2);
   const claim = Object.entries(payload.claim_info).filter(([, value]) => value.trim())
     .map(([field, value]) => `${field.replaceAll("_", " ").replace(/^./, (initial) => initial.toUpperCase())}: ${value.trim()}`);
   const totalLine = `Total requested: ${money(totalValue)}`;
-  const draft = [...claim, "", "Please review the following supplemental repair items:", "", entries.join("\n\n"), "", totalLine].join("\n").trim();
+  const draft = [...claim, "", "Please review the following supplemental repair items:", "", draftLines.join("\n\n"), "", totalLine].join("\n").trim();
   const prefix = "Sample draft — fictional claim details.\n\n";
   const edited = payload.text ?? draft;
   const text = comparison.is_sample && !edited.startsWith(prefix) ? prefix + edited : edited;
   const warnings = text.split(/\r?\n/).includes(totalLine) ? [] : [`Check that the edited draft reflects the itemized total of ${money(totalValue)}.`];
-  return { text, total: totalValue, warnings };
+  return { text, total: totalValue, warnings, outlook: assessSupplement(entries, comparison) };
 }
 
 function saveDownload(blob, filename) {

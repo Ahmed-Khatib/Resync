@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { formatMoney, reportItems } from "../report/report-data";
+import { assessSupplement } from "./assessment";
+import ApprovalMeter from "./approval-meter";
 
 const storageKey = "resync.sample-supplement-notes";
 const notePrompts = {
@@ -36,6 +38,10 @@ export default function SupplementDraft() {
   const completed = items.filter((item) => Boolean(notes[item.id]?.trim())).length;
   const remaining = items.length - completed;
   const total = items.reduce((sum, item) => sum + item.difference, 0);
+  const outlook = assessSupplement(items.map((item) => ({
+    row: { id: item.id, contractor: { description: item.name }, gap: item.difference, category: item.id === "cabinets" ? "needs_review" : "contractor_higher" },
+    cents: Math.round(item.difference * 100), note: notes[item.id],
+  })), { is_sample: true });
 
   function updateNote(id, value) {
     const next = { ...notes, [id]: value };
@@ -74,6 +80,7 @@ export default function SupplementDraft() {
       <article className="supplement_main_card">
         <span className="g_text_pill cc-purple">Sample · Revision {revision}</span>
         <h1 className="c-title-2">Supplement request draft</h1>
+        <ApprovalMeter outlook={outlook} isSample />
         <p className="c-text-3 supplement_intro">Add a short justification for each difference before sharing the draft.</p>
         <ol className="supplement_items">
           {items.map((item, index) => {

@@ -10,8 +10,6 @@ const filters = [
   ["all", "All items"],
   ...Object.entries(categories).map(([key, [label]]) => [key, label]),
 ];
-const sources = { contractor: "Contractor", adjuster: "Insurance" };
-
 function OriginalEntry({ label, item, isCarrier }) {
   return (
     <section className={`inspector_entry${isCarrier ? " cc-carrier" : ""}`}>
@@ -31,33 +29,6 @@ function OriginalEntry({ label, item, isCarrier }) {
           </p>
         )}
       </> : <p className="c-text-3">No confirmed entry.</p>}
-    </section>
-  );
-}
-
-function ReadingChecks({ documents }) {
-  return (
-    <section className="inspector_panel">
-      <h2 className="c-title-4">PDF reading checks</h2>
-      <div className="inspector_grid">
-        {Object.entries(documents).map(([key, doc]) => (
-          <div className="inspector_entry" key={key}>
-            <h3 className="c-title-5">{sources[key]} estimate</h3>
-            <p className="c-text-4">{doc.item_count} items · {doc.page_count} pages · {doc.method === "ai" ? "Read by AI" : "Standard reading"}</p>
-            <p className="c-text-4">Read total {money(doc.items_total)} · Printed total {money(doc.stated_total)}</p>
-            {doc.stated_total_matches === false && <p className="c-text-4 compare_warning">The read total differs from the printed total.</p>}
-            {doc.warnings.map((warning, index) => <p className="c-text-4 compare_warning" key={index}>{warning}</p>)}
-            {doc.unparsed_lines.length > 0 && (
-              <details>
-                <summary className="c-text-4">{doc.unparsed_lines.length} lines not read as items</summary>
-                <ul className="compare_detail_list c-text-4">
-                  {doc.unparsed_lines.map((line, index) => <li key={index}>Page {line.page}: {line.text}</li>)}
-                </ul>
-              </details>
-            )}
-          </div>
-        ))}
-      </div>
     </section>
   );
 }
@@ -124,24 +95,27 @@ export default function LiveComparison({ comparison }) {
       <div className="compare_grid">
         <section className="compare_summary_card" aria-label="Estimate totals">
           <div>
-            <span className="g_text_pill cc-black">{differenceCount} items flagged</span>
+            <h2 className="c-title-5">Estimate summary</h2>
             <p className="compare_big_num">{money(summary.net_difference, true)}</p>
-            <p className="c-text-2">Difference between read totals</p>
+            <p className="c-text-4">Difference between estimate totals · {differenceCount} flagged</p>
           </div>
           <dl className="compare_totals_box">
             <div className="compare_total_line"><dt>Contractor</dt><dd>{money(summary.contractor_total)}</dd></div>
             <div className="compare_total_line"><dt>Insurance</dt><dd>{money(summary.adjuster_total)}</dd></div>
             <div className="compare_total_line compare_gap_percent"><dt>Confirmed net gap</dt><dd>{money(summary.confirmed_net_gap, true)}</dd></div>
           </dl>
+          {Object.values(comparison.documents).some((doc) => doc.stated_total_matches === false) && (
+            <p className="c-text-4">Check the original PDFs. At least one total differs from the printed estimate.</p>
+          )}
         </section>
         <section className="compare_table_card" aria-label="Line item comparison">
-          <div className="compare_live_controls">
-            <label>Filter <select className="compare_field" value={filter} onChange={(event) => setFilter(event.target.value)}>
+          <div className="compare_table_toolbar">
+            <label className="compare_search"><span className="sr-only">Search line items</span><input className="compare_field" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search item, code, or room" /></label>
+            <label><span className="sr-only">Filter line items</span><select className="compare_field" value={filter} onChange={(event) => setFilter(event.target.value)}>
               {filters.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select></label>
-            <label>Search <input className="compare_field" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Item, code, or room" /></label>
+            <span className="c-text-4 compare_muted" role="status">{rows.length} of {comparison.rows.length} items</span>
           </div>
-          <p className="c-text-4 compare_muted">Select a line item to see both entries. Uncertain matches and duplicates are shown separately from confirmed gaps.</p>
           <div className="diff_table_wrap" role="region" aria-label="Estimate line items" tabIndex={0}>
             <table className="diff_table">
               <thead><tr><th scope="col">Line item</th><th scope="col">Contractor</th><th scope="col">Insurance</th><th scope="col" className="diff_amount">Difference</th></tr></thead>
@@ -161,7 +135,7 @@ export default function LiveComparison({ comparison }) {
                         <p className="c-text-4 compare_muted">{[row.room, ...row.discrepancy_types.map(typeLabel)].filter(Boolean).join(" · ")}</p>
                       </th>
                       {[row.contractor, row.adjuster].map((item, index) => (
-                        <td key={index}><strong>{money(item?.effective_total)}</strong><div className="c-text-4 compare_muted">{item?.quantity != null ? `${item.quantity} ${item.unit || ""}` : "—"}</div></td>
+                        <td key={index}><strong>{money(item?.effective_total)}</strong>{item?.quantity != null && <div className="c-text-4 compare_muted">{item.quantity} {item.unit}</div>}</td>
                       ))}
                       <td className="diff_amount">{money(row.gap, true)}</td>
                     </tr>
@@ -173,7 +147,6 @@ export default function LiveComparison({ comparison }) {
           </div>
         </section>
       </div>
-      <ReadingChecks documents={comparison.documents} />
       {!comparison.is_sample && <AIConsiderations comparison={comparison} />}
       {selected && (
         <EntryDialog title={rowTitle(selected)} tag={categories[selected.category][0]} color={categories[selected.category][1]} onClose={() => setSelected(null)}>

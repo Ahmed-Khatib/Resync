@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import FlowNav from "./flow-nav";
-import { workflowPath } from "../resync-api";
+import { clearActiveComparison, workflowPath } from "../resync-api";
 
 export default function WorkspaceShell({ screen, comparisonId, children }) {
   const router = useRouter();
@@ -19,6 +19,7 @@ export default function WorkspaceShell({ screen, comparisonId, children }) {
     setMenuOpen(false);
     const target = button.dataset.goScreen || button.dataset.navScreen;
     let destination;
+    if (button.id === "topRightCta") clearActiveComparison();
     if (button.id === "topRightCta" || target === "upload") destination = "/upload";
     else if (button.id === "navPricingBtn") destination = "/home#pricingSection";
     else if (target === "landing") destination = "/home";

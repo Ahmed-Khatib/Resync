@@ -8,7 +8,7 @@ import { sampleItems } from "./sample-estimates";
 import { carrierTotal, contractorTotal, estimateGap, formatMoney, reportItems } from "../report/report-data";
 import EntryDialog from "./entry-dialog";
 import LiveComparison from "./live-comparison";
-import { workflowPath } from "../resync-api";
+import { clearActiveComparison, workflowPath } from "../resync-api";
 import { useComparison } from "../use-comparison";
 
 const filters = [
@@ -24,9 +24,9 @@ function EstimateSummary() {
   return (
     <section className="compare_summary_card" aria-label="Estimate totals">
       <div>
-        <span className="g_text_pill cc-black">{differenceCount} differences</span>
+        <h2 className="c-title-5">Estimate summary</h2>
         <p className="compare_big_num">{formatMoney(estimateGap)}</p>
-        <p className="c-text-2">between your estimate and the insurer’s</p>
+        <p className="c-text-4">Difference between estimate totals · {differenceCount} flagged</p>
       </div>
       <dl className="compare_totals_box">
         <div className="compare_total_line"><dt>Contractor</dt><dd>{formatMoney(contractorTotal)}</dd></div>
@@ -53,25 +53,26 @@ function Entry({ label, estimate, isCarrier = false }) {
 
 function SampleComparison() {
   const [filter, setFilter] = useState("diff");
+  const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
-  const rows = sampleItems.filter((item) =>
-    filter === "all" || (filter === "diff" ? item.category !== "matched" : item.category === filter)
-  );
+  const terms = query.trim().toLowerCase().split(/\s+/);
+  const rows = sampleItems.filter((item) => {
+    const matchesFilter = filter === "all" || (filter === "diff" ? item.category !== "matched" : item.category === filter);
+    const searchable = [item.name, item.detail, item.contractor.entry, item.carrier.entry].join(" ").toLowerCase();
+    return matchesFilter && terms.every((term) => searchable.includes(term));
+  });
 
   return (
     <>
       <div className="compare_grid">
         <EstimateSummary />
         <section className="compare_table_card" aria-label="Line item comparison">
-          <div className="filter_row">
-            <div className="filter_pills" role="group" aria-label="Filter line items">
-              {filters.map(([value, label]) => (
-                <button type="button" key={value} className={`filter_btn${filter === value ? " is-active" : ""}`} aria-pressed={filter === value} onClick={() => setFilter(value)}>
-                  {label}
-                </button>
-              ))}
-            </div>
-            <p className="c-text-4 compare_muted">Select a line item to see both original entries.</p>
+          <div className="compare_table_toolbar">
+            <label className="compare_search"><span className="sr-only">Search line items</span><input className="compare_field" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search line items" /></label>
+            <label><span className="sr-only">Filter line items</span><select className="compare_field" value={filter} onChange={(event) => setFilter(event.target.value)}>
+              {filters.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select></label>
+            <span className="c-text-4 compare_muted" role="status">{rows.length} of {sampleItems.length} items</span>
           </div>
           <div className="diff_table_wrap" role="region" aria-label="Estimate line items" tabIndex={0}>
             <table className="diff_table">
@@ -104,6 +105,7 @@ function SampleComparison() {
                     </tr>
                   );
                 })}
+                {!rows.length && <tr><td colSpan={4}>No line items match this search.</td></tr>}
               </tbody>
             </table>
           </div>
@@ -138,6 +140,7 @@ export default function CompareWorkspace({ isSample, comparisonId }) {
     }
     setMenuOpen(false);
     const screen = button.dataset.goScreen || button.dataset.navScreen;
+    if (button.id === "topRightCta") clearActiveComparison();
     if (button.id === "topRightCta" || screen === "upload") router.push("/upload");
     else if (button.id === "navPricingBtn") router.push("/home#pricingSection");
     else if (screen === "landing") router.push("/home");

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import FlowNav from "../landing/flow-nav";
-import { getSampleEstimate, runComparison, workflowPath } from "../resync-api";
+import { clearActiveComparison, getSampleEstimate, runComparison, workflowPath } from "../resync-api";
 import { maxUploadBytes } from "../upload-limit";
 
 function selectedFile(file) {
@@ -102,6 +102,7 @@ export default function UploadWorkspace() {
 
   function reset() {
     active.current?.abort();
+    clearActiveComparison();
     active.current = null;
     setBusy("");
     setEstimates({});
