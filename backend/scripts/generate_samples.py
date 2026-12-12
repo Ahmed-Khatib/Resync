@@ -78,9 +78,12 @@ ADJUSTER = {
             ("13", "", "Paint door/window trim - two coats", "22.00", "LF", "1.40", "30.80"),
             ("ROOM", "General"),
             ("14", "DEB-HAUL", "Haul debris - pickup truck load", "1.00", "EA", None, "150.00"),
+            ("15", "CON-MOV", "Contents - move out then reset", "1.00", "EA", "385.00", "385.00"),
+            ("ROOM", "Kitchen"),
+            ("16", "CAB-DR", "Detach & reset base cabinets", "14.00", "LF", "22.50", "315.00"),
         ],
     ],
-    "stated_total": "5,398.10",
+    "stated_total": "6,098.10",
 }
 
 NAVY = colors.HexColor("#1F2937")
@@ -102,7 +105,7 @@ def _check_totals(spec: dict) -> None:
 
 def draw(spec: dict, path: Path) -> None:
     _check_totals(spec)
-    c = canvas.Canvas(str(path), pagesize=letter)
+    c = canvas.Canvas(str(path), pagesize=letter, invariant=1)
     c.setTitle(f"{spec['title'].title()} - synthetic sample")
     c.setAuthor("Resync sample generator")
     w, h = letter

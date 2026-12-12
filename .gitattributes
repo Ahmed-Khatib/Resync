@@ -1,0 +1,2 @@
+# The sample comparison is keyed to the exact bytes of these PDFs.
+backend/samples/*.pdf binary

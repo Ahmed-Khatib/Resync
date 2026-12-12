@@ -17,6 +17,20 @@
       flex-direction: column;
       gap: 0.9rem;
     }
+    :where(.resync-compare) .compare_resync_estimate {
+      display: grid;
+      gap: 0.35rem;
+      padding: 0.8rem;
+      border-radius: 0.65rem;
+      background: var(--off-black);
+      color: var(--off-white);
+    }
+    :where(.resync-compare) .compare_resync_amount {
+      font-size: clamp(1.65rem, 2.4vw, 2.25rem);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
     :where(.resync-compare) .compare_big_num {
       font-size: clamp(1.8rem, 2.6vw, 2.5rem);
       font-weight: 700;

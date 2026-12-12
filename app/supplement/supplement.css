@@ -117,18 +117,28 @@
 :where(.resync-supplement) .supplement_generated { display: grid; gap: 0.65rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #d3c8bd; }
 :where(.resync-supplement) .supplement_meter {
   display: grid;
-  gap: 0.5rem;
-  margin-block: 1rem;
-  padding: 0.9rem 1rem;
-  border-radius: 0.85rem;
-  background: #e5ecdf;
+  gap: 0.85rem;
+  margin-block: 1.2rem;
+  padding: clamp(1rem, 2.8vw, 1.6rem);
+  border-radius: clamp(1rem, 2.8vw, 1.6rem);
+  background: var(--blue);
+  color: var(--off-black);
 }
-:where(.resync-supplement) .supplement_meter_header { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
-:where(.resync-supplement) .supplement_meter_header strong { font-size: clamp(1.3rem, 3vw, 1.8rem); font-variant-numeric: tabular-nums; }
-:where(.resync-supplement) .supplement_meter meter { width: 100%; height: 0.65rem; appearance: none; }
-:where(.resync-supplement) .supplement_meter meter::-webkit-meter-bar { background: #c7d1c2; border: 0; }
-:where(.resync-supplement) .supplement_meter meter::-webkit-meter-optimum-value { background: #214532; }
-:where(.resync-supplement) .supplement_meter meter::-moz-meter-bar { background: #214532; }
+:where(.resync-supplement) .supplement_meter_header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.45rem 0.75rem; }
+:where(.resync-supplement) .supplement_meter_header .g_text_pill { padding: 0.25rem 0.65rem; font-size: 0.75rem; }
+:where(.resync-supplement) .supplement_meter_figures { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.65rem 1.3rem; }
+:where(.resync-supplement) .supplement_meter_figures p { display: grid; gap: 0.2rem; min-width: 0; }
+:where(.resync-supplement) .supplement_meter_figures strong {
+  font-size: clamp(1.65rem, 4vw, 2.8rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+:where(.resync-supplement) .supplement_meter meter { width: 100%; height: 0.75rem; appearance: none; background: var(--off-white); border-radius: var(--radius-round); overflow: hidden; }
+:where(.resync-supplement) .supplement_meter meter::-webkit-meter-bar { background: var(--off-white); border: 0; }
+:where(.resync-supplement) .supplement_meter meter::-webkit-meter-optimum-value { background: var(--off-black); border-radius: var(--radius-round); }
+:where(.resync-supplement) .supplement_meter meter::-moz-meter-bar { background: var(--off-black); border-radius: var(--radius-round); }
 :where(.resync-supplement) .supplement_outlook {
   display: grid;
   gap: 0.65rem;

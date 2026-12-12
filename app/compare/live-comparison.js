@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { categories, filterRows, money, rowTitle, typeLabel } from "../comparison-values";
+import { categories, filterRows, money, rowTitle, toCents, typeLabel } from "../comparison-values";
 import { getHealth, runAIReview } from "../resync-api";
 import ExpandableRow from "./expandable-row";
+import ResyncEstimate from "./resync-estimate";
 
 const filters = [
   ["differences", "Differences only"],
@@ -86,6 +87,7 @@ export default function LiveComparison({ comparison }) {
   const [filter, setFilter] = useState("differences");
   const [query, setQuery] = useState("");
   const rows = filterRows(comparison.rows, query, filter);
+  if (comparison.is_sample) rows.sort((left, right) => Math.abs(toCents(right.gap) ?? 0) - Math.abs(toCents(left.gap) ?? 0));
   const summary = comparison.summary;
   const differenceCount = comparison.rows.filter((row) => row.category !== "no_difference").length;
 
@@ -93,6 +95,7 @@ export default function LiveComparison({ comparison }) {
     <>
       <div className="compare_grid">
         <section className="compare_summary_card" aria-label="Estimate totals">
+          <ResyncEstimate rows={comparison.rows} isSample={comparison.is_sample} />
           <div>
             <h2 className="c-title-5">Estimate summary</h2>
             <p className="compare_big_num">{money(summary.net_difference, true)}</p>
@@ -141,7 +144,7 @@ export default function LiveComparison({ comparison }) {
                       </>}>
                       {[["contractor", row.contractor], ["adjuster", row.adjuster]].map(([source, item]) => {
                         const missing = row.discrepancy_types.includes(`missing_from_${source}`);
-                        const amount = item?.effective_total ?? (comparison.is_sample && !item && missing ? "0.00" : null);
+                        const amount = item?.effective_total;
                         return (
                           <td key={source}>
                             {amount != null ? <strong>{money(amount)}</strong>

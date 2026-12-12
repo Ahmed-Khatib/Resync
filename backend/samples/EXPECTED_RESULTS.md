@@ -12,31 +12,31 @@ checked automatically by `backend/tests/test_samples_acceptance.py`.
 | | Line items | Line item total | Stated total check |
 |---|---:|---:|---|
 | Contractor estimate | 16 (2 pages) | $7,190.90 | matches |
-| Adjuster estimate | 14 (2 pages) | $5,398.10 | matches |
-| **Net difference** | | **+$1,792.80** | |
+| Adjuster estimate | 16 (2 pages) | $6,098.10 | matches |
+| **Net difference** | | **+$1,092.80** | |
 
 ## Contractor estimate higher (ranked, gap = contractor − adjuster)
 
 | Rank | Contractor line | Adjuster line | Scenario | Gap |
 |---:|---|---|---|---:|
-| 1 | 6 Detach & reset base cabinets | none | Omitted item | +$399.00 |
-| 2 | 15 Contents - move out then reset | none | Omitted item | +$225.00 |
-| 3 | 2 Dehumidifier | 2 | Quantity 6 vs 4 EA | +$170.00 |
-| 4 | 16 Haul debris | 14 | Quantity 2 vs 1 EA; adjuster unit price **not listed** (`--`), so totals are compared | +$150.00 |
-| 5 | 12 Carpet - mid grade | 10 | Quantity 462 vs 420 SF | +$130.20 |
-| 6 | 4 Apply antimicrobial agent | none | Omitted item | +$126.00 |
-| 7 | 5 Drywall 1/2" | 4 (different wording, same code) | Quantity +40 SF (+$90.00) and price +$0.15/SF (+$24.00) | +$114.00 |
-| 8 | 3 Air mover | 3 | Unit price $32 vs $28 | +$72.00 |
-| 9 | 9 Vinyl floor covering | 7 | **Unit conversion**: 18 SY vs 160 SF (17.78 SY); $45.00/SY vs $42.75/SY | +$50.00 |
-| | | | **Total** | **+$1,436.20** |
+| 1 | 2 Dehumidifier | 2 | Quantity 6 vs 4 EA | +$170.00 |
+| 2 | 16 Haul debris | 14 | Quantity 2 vs 1 EA. The adjuster unit price is unlisted, so totals are compared. | +$150.00 |
+| 3 | 12 Carpet - mid grade | 10 | Quantity 462 vs 420 SF | +$130.20 |
+| 4 | 4 Apply antimicrobial agent | none | Omitted item | +$126.00 |
+| 5 | 5 Drywall 1/2" | 4 (different wording, same code) | Quantity +40 SF (+$90.00) and price +$0.15/SF (+$24.00) | +$114.00 |
+| 6 | 6 Detach & reset base cabinets | 16 | Unit price $28.50 vs $22.50 over 14 LF | +$84.00 |
+| 7 | 3 Air mover | 3 | Unit price $32 vs $28 | +$72.00 |
+| 8 | 9 Vinyl floor covering | 7 | **Unit conversion** from 18 SY to 160 SF (17.78 SY). $45.00/SY vs $42.75/SY. | +$50.00 |
+| | | | **Total** | **+$896.20** |
 
 ## Adjuster estimate higher (shown separately)
 
 | Contractor line | Adjuster line | Scenario | Gap |
 |---|---|---|---:|
+| 15 Contents - move out then reset | 15 | Unit price $225.00 vs $385.00 | −$160.00 |
 | none | 6 Mask and prep for paint | Item only in adjuster estimate | −$88.00 |
 | 13 Baseboard | 11 | Unit price $4.75 vs $4.95 | −$8.40 |
-| | | **Total** | **−$96.40** |
+| | | **Total** | **−$256.40** |
 
 ## Needs review (not in any gap total)
 
@@ -57,11 +57,11 @@ description only because the adjuster line has no code), contractor 11 ↔ adjus
 
 ## Reconciliation
 
-confirmed gaps (+1,436.20 − 96.40) + review difference (593.60 − 539.60) + excluded duplicate (399.00)
-= 1,339.80 + 54.00 + 399.00 = **1,792.80** = net difference.
+confirmed gaps (+896.20 − 256.40) + review difference (593.60 − 539.60) + excluded duplicate (399.00)
+= 639.80 + 54.00 + 399.00 = **1,092.80** = net difference.
 
 ## Demo supplement
 
-Selecting all 9 confirmed contractor-higher items plus the countertop (marked reviewed, $54.00)
-produces a supplement draft totaling **$1,490.20**. The ambiguous trim item, the duplicate and the
+Selecting all 8 confirmed contractor-higher items plus the countertop (marked reviewed, $54.00)
+produces a supplement draft totaling **$950.20**. The ambiguous trim item, the duplicate and the
 adjuster-higher rows are not included.

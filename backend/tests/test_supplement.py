@@ -29,10 +29,10 @@ def pdf_text(data: bytes) -> str:
 
 def test_only_selected_items_count_toward_total(sample_result):
     cab, dehu = row_by_line(sample_result, "6"), row_by_line(sample_result, "2")
-    draft = create_draft(sample_result, [Selection(cab.id, "399.00"), Selection(dehu.id, "170.00")], today=date(2026, 12, 8))
-    assert draft.total == Decimal("569.00")
-    assert [i.row.id for i in draft.items] == [cab.id, dehu.id]
-    assert "Total requested: $569.00" in draft.text
+    draft = create_draft(sample_result, [Selection(cab.id, "84.00"), Selection(dehu.id, "170.00")], today=date(2026, 12, 8))
+    assert draft.total == Decimal("254.00")
+    assert [i.row.id for i in draft.items] == [dehu.id, cab.id]
+    assert "Total requested: $254.00" in draft.text
     assert "Air mover" not in draft.text  # not selected
 
 
@@ -94,14 +94,14 @@ def test_draft_wording_does_not_claim_approval(sample_result):
 
 
 def test_supplement_pdf_total_matches_selection(sample_result):
-    sels = [Selection(row_by_line(sample_result, ln).id, amt) for ln, amt in (("6", "399.00"), ("15", "225.00"), ("3", "72.00"))]
+    sels = [Selection(row_by_line(sample_result, ln).id, amt) for ln, amt in (("6", "84.00"), ("2", "170.00"), ("3", "72.00"))]
     draft = create_draft(sample_result, sels, {"claim_number": "SAMPLE-0001", "carrier": "Sample Mutual <script>"})
     text = pdf_text(build_supplement_pdf(draft))
-    assert "Total requested $696.00" in text
+    assert "Total requested $326.00" in text
     assert "SAMPLE-0001" in text and "Sample Mutual <script>" in text  # escaped, rendered literally
 
 
 def test_report_pdf_contains_summary_totals(sample_result):
     text = pdf_text(build_report_pdf(sample_result))
-    assert "+$1,436.20" in text and "-$96.40" in text and "+$1,792.80" in text
+    assert "+$896.20" in text and "-$256.40" in text and "+$1,092.80" in text
     assert "Needs review" in text and "Possible duplicate" in text

@@ -27,11 +27,11 @@ def test_health(client):
 
 
 def test_compare_returns_rows_and_summary(comparison):
-    assert comparison["summary"]["net_difference"] == "1792.80"
+    assert comparison["summary"]["net_difference"] == "1092.80"
     assert len(comparison["rows"]) == 17
     first = comparison["rows"][0]
-    assert first["rank"] == 1 and first["gap"] == "399.00"
-    assert first["contractor"]["raw_text"].startswith("6 CAB-DR")
+    assert first["rank"] == 1 and first["gap"] == "170.00"
+    assert first["contractor"]["raw_text"].startswith("2 WTR-DHM")
 
 
 def test_compare_rejects_bad_uploads(client, sample_bytes):
@@ -73,14 +73,14 @@ def test_supplement_flow(client, comparison):
     r = client.post(f"/api/comparisons/{cid}/supplement", json=body)
     assert r.status_code == 200, r.text
     draft = r.json()
-    assert draft["total"] == "624.00" and draft["item_count"] == 2
+    assert draft["total"] == "320.00" and draft["item_count"] == 2
     assert "SAMPLE-0001" in draft["text"]
 
     body["text"] = draft["text"] + "\nExtra line added by contractor."
     pdf = client.post(f"/api/comparisons/{cid}/supplement.pdf", json=body)
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
     txt = client.post(f"/api/comparisons/{cid}/supplement.txt", json=body)
-    assert "Extra line added by contractor." in txt.text and "Total requested: $624.00" in txt.text
+    assert "Extra line added by contractor." in txt.text and "Total requested: $320.00" in txt.text
 
 
 def test_supplement_validation_error(client, comparison):

@@ -8,6 +8,7 @@ import { sampleItems } from "./sample-estimates";
 import { carrierTotal, contractorTotal, estimateGap, formatMoney, reportItems } from "../report/report-data";
 import ExpandableRow from "./expandable-row";
 import LiveComparison from "./live-comparison";
+import ResyncEstimate from "./resync-estimate";
 import { clearActiveComparison, workflowPath } from "../resync-api";
 import { useComparison } from "../use-comparison";
 
@@ -19,10 +20,14 @@ const filters = [
   ["price", "Unit price"],
 ];
 const differenceCount = reportItems.length;
+const sampleGaps = reportItems.map(({ id, name, difference }) => ({
+  id, contractor: { description: name }, gap: difference, category: id === "cabinets" ? "needs_review" : "contractor_higher",
+}));
 
 function EstimateSummary() {
   return (
     <section className="compare_summary_card" aria-label="Estimate totals">
+      <ResyncEstimate rows={sampleGaps} isSample />
       <div>
         <h2 className="c-title-5">Estimate summary</h2>
         <p className="compare_big_num">{formatMoney(estimateGap)}</p>

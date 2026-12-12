@@ -9,15 +9,15 @@ from decimal import Decimal
 
 # (contractor line #, adjuster line # or None, category, discrepancy types, gap)
 EXPECTED_CONFIRMED = [
-    ("6", None, "contractor_higher", ["missing_from_adjuster"], "399.00"),
-    ("15", None, "contractor_higher", ["missing_from_adjuster"], "225.00"),
     ("2", "2", "contractor_higher", ["quantity_difference"], "170.00"),
     ("16", "14", "contractor_higher", ["quantity_difference"], "150.00"),
     ("12", "10", "contractor_higher", ["quantity_difference"], "130.20"),
     ("4", None, "contractor_higher", ["missing_from_adjuster"], "126.00"),
     ("5", "4", "contractor_higher", ["quantity_difference", "unit_price_difference"], "114.00"),
+    ("6", "16", "contractor_higher", ["unit_price_difference"], "84.00"),
     ("3", "3", "contractor_higher", ["unit_price_difference"], "72.00"),
     ("9", "7", "contractor_higher", ["quantity_difference", "unit_price_difference"], "50.00"),
+    ("15", "15", "adjuster_higher", ["unit_price_difference"], "-160.00"),
     (None, "6", "adjuster_higher", ["missing_from_contractor"], "-88.00"),
     ("13", "11", "adjuster_higher", ["unit_price_difference"], "-8.40"),
 ]
@@ -30,14 +30,14 @@ def _ln(item):
 def test_documents_read_completely(sample_result):
     c, a = sample_result.contractor.to_dict(), sample_result.adjuster.to_dict()
     assert (c["item_count"], c["items_total"], c["stated_total_matches"]) == (16, "7190.90", True)
-    assert (a["item_count"], a["items_total"], a["stated_total_matches"]) == (14, "5398.10", True)
+    assert (a["item_count"], a["items_total"], a["stated_total_matches"]) == (16, "6098.10", True)
 
 
 def test_confirmed_differences_in_ranked_order(sample_result):
     confirmed = [r for r in sample_result.rows if r.category in ("contractor_higher", "adjuster_higher")]
     got = [(_ln(r.contractor), _ln(r.adjuster), r.category, r.discrepancy_types, f"{r.gap:.2f}") for r in confirmed]
     assert got == EXPECTED_CONFIRMED
-    assert [r.rank for r in confirmed[:9]] == list(range(1, 10))
+    assert [r.rank for r in confirmed[:8]] == list(range(1, 9))
 
 
 def test_review_duplicate_and_clean_matches(sample_result):
@@ -60,15 +60,15 @@ def test_review_duplicate_and_clean_matches(sample_result):
 def test_summary_totals(sample_result):
     s = sample_result.summary
     assert s["contractor_total"] == "7190.90"
-    assert s["adjuster_total"] == "5398.10"
-    assert s["net_difference"] == "1792.80"
-    assert s["contractor_higher_total"] == "1436.20"
-    assert s["adjuster_higher_total"] == "-96.40"
+    assert s["adjuster_total"] == "6098.10"
+    assert s["net_difference"] == "1092.80"
+    assert s["contractor_higher_total"] == "896.20"
+    assert s["adjuster_higher_total"] == "-256.40"
     assert s["needs_review_contractor_amount"] == "593.60"
     assert s["needs_review_adjuster_amount"] == "539.60"
     assert s["duplicate_contractor_amount"] == "399.00"
     assert s["counts"] == {
-        "contractor_higher": 9, "adjuster_higher": 2, "needs_review": 2, "possible_duplicate": 1, "no_difference": 3,
+        "contractor_higher": 8, "adjuster_higher": 3, "needs_review": 2, "possible_duplicate": 1, "no_difference": 3,
     }
 
 
@@ -78,4 +78,4 @@ def test_every_item_appears_exactly_once(sample_result):
         for it in [r.contractor, r.adjuster] + [c.item for c in r.candidates]:
             if it is not None:
                 seen.append(it.id)
-    assert len(seen) == len(set(seen)) == 16 + 14
+    assert len(seen) == len(set(seen)) == 16 + 16
